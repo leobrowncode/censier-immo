@@ -1,0 +1,36 @@
+export const AGENCY = {
+  name: "Censier Immobilier",
+  wordmarkTop: "CENSIER",
+  wordmarkBottom: "immobilier",
+  foundedYear: 1994,
+  address: "2 rue de Bazeilles",
+  postalCode: "75005",
+  city: "Paris",
+  fullAddress: "2 rue de Bazeilles, 75005 Paris",
+  district: "Paris 5e",
+  quarter: "Censier-Daubenton / Mouffetard / Jardin des Plantes",
+  metro: "Censier-Daubenton (Ligne 7)",
+  phone: "01 45 35 54 54",
+  phoneHref: "tel:+33145355454",
+  email: "transactions@censier-immobilier.fr",
+  domain: "censier-immobilier.fr",
+  hours: "Lundi au vendredi, 10h - 19h",
+  services: [
+    {
+      id: "transactions",
+      title: "Toutes transactions immobilières",
+      items: ["Habitation", "Locaux commerciaux"],
+      tip: "Vente, achat, location et cession de murs ou baux commerciaux dans Paris 5e et la Rive Gauche.",
+    },
+    {
+      id: "administration",
+      title: "Administration de biens",
+      items: [
+        "Gestion locative",
+        "Syndic de copropriété",
+        "Gérance d'immeubles",
+      ],
+      tip: "Suivi technique, comptable et juridique de votre patrimoine parisien par un interlocuteur dédié.",
+    },
+  ],
+} as const;
