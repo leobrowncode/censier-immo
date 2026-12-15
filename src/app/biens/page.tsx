@@ -287,7 +287,7 @@ function BiensCatalogContent() {
             <span>Filtres</span>
           </button>
 
-          <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#55626E]">
+          <span className="font-num text-xs uppercase tracking-[0.12em] text-[#55626E]">
             {filtered.length} {filtered.length > 1 ? "biens" : "bien"}
           </span>
         </div>
@@ -388,7 +388,7 @@ function BiensCatalogContent() {
                     key={val}
                     type="button"
                     onClick={() => setMinRooms(val)}
-                    className={`h-9 border font-mono text-xs transition-colors ${
+                    className={`h-9 border font-num text-xs transition-colors ${
                       minRooms === val
                         ? "border-[#1B2A36] bg-[#1B2A36] text-[#FAF8F4]"
                         : "border-[#1B2A36]/16 bg-[#FAF8F4] text-[#55626E] hover:border-[#1B2A36]"
@@ -416,7 +416,7 @@ function BiensCatalogContent() {
                   placeholder="m²"
                   value={minSurface}
                   onChange={(e) => setMinSurface(e.target.value)}
-                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-mono text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
+                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-num text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
                 />
               </div>
 
@@ -435,7 +435,7 @@ function BiensCatalogContent() {
                   placeholder="€"
                   value={maxBudget}
                   onChange={(e) => setMaxBudget(e.target.value)}
-                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-mono text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
+                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-num text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
                 />
               </div>
             </div>
@@ -456,7 +456,7 @@ function BiensCatalogContent() {
                     key={d.id}
                     type="button"
                     onClick={() => setDpeFilter(d.id)}
-                    className={`h-9 border font-mono text-xs transition-colors ${
+                    className={`h-9 border font-num text-xs transition-colors ${
                       dpeFilter === d.id
                         ? "border-[#1B2A36] bg-[#1B2A36] text-[#FAF8F4]"
                         : "border-[#1B2A36]/16 bg-[#FAF8F4] text-[#55626E] hover:border-[#1B2A36]"
@@ -506,7 +506,7 @@ function BiensCatalogContent() {
                   <div className="flex flex-col justify-between sm:col-span-7">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs uppercase tracking-wider text-[#B8965A]">
+                        <span className="font-num text-xs uppercase tracking-wider text-[#B8965A]">
                           {activeMapProperty.reference} -{" "}
                           {activeMapProperty.quarter}
                         </span>
@@ -549,13 +549,13 @@ function BiensCatalogContent() {
                         {activeMapProperty.title}
                       </h2>
 
-                      <p className="mt-2 font-serif text-2xl font-semibold text-[#1B2A36]">
+                      <p className="mt-2 font-num text-2xl font-semibold tracking-[-0.01em] text-[#1B2A36]">
                         {formatPrice(
                           activeMapProperty.price,
                           activeMapProperty.transaction,
                           activeMapProperty.chargesIncluded
                         )}
-                        <span className="ml-3 font-mono text-xs font-normal text-[#55626E]">
+                        <span className="ml-3 font-num text-xs font-normal text-[#55626E]">
                           {formatPricePerSqm(
                             activeMapProperty.price,
                             activeMapProperty.surface
@@ -563,7 +563,7 @@ function BiensCatalogContent() {
                         </span>
                       </p>
 
-                      <p className="mt-2 font-mono text-xs text-[#55626E]">
+                      <p className="mt-2 font-num text-xs text-[#55626E]">
                         {activeMapProperty.surface} m² -{" "}
                         {activeMapProperty.rooms} p. - {activeMapProperty.floor}{" "}
                         - DPE {activeMapProperty.dpe}

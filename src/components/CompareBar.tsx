@@ -33,7 +33,7 @@ export function CompareBar() {
       <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 border border-[#C9AA71]/45 bg-[#14202A]/98 px-4 py-3 text-[#FAF8F4] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65)] backdrop-blur-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 overflow-x-auto">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#D6BC88]">
+            <span className="inline-flex items-center gap-1.5 font-num text-xs uppercase tracking-wider text-[#D6BC88]">
               <Scale className="h-3.5 w-3.5" />
               <span>Comparateur ({items.length}/3)</span>
             </span>
@@ -116,7 +116,7 @@ export function CompareBar() {
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#1B2A36]/15">
-                    <th className="w-40 pb-4 align-bottom font-mono text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
+                    <th className="w-40 pb-4 align-bottom font-num text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
                       Critères
                     </th>
                     {items.map((item) => (
@@ -136,7 +136,7 @@ export function CompareBar() {
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="mt-2 font-mono text-[11px] text-[#B8965A]">
+                        <p className="mt-2 font-num text-[11px] text-[#B8965A]">
                           {item.reference}
                         </p>
                         <p className="mt-0.5 font-serif text-lg font-medium text-[#16212B]">
@@ -148,13 +148,13 @@ export function CompareBar() {
                 </thead>
                 <tbody className="divide-y divide-[#1B2A36]/10 text-sm">
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Prix
                     </td>
                     {items.map((item) => (
                       <td
                         key={item.id}
-                        className="px-3 py-3 font-serif text-xl font-semibold text-[#1B2A36]"
+                        className="px-3 py-3 font-num text-lg font-semibold tracking-[-0.02em] text-[#1B2A36]"
                       >
                         {formatPrice(
                           item.price,
@@ -165,21 +165,21 @@ export function CompareBar() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Prix / m²
                     </td>
                     {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
+                      <td key={item.id} className="px-3 py-3 font-num text-xs">
                         {formatPricePerSqm(item.price, item.surface)}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Mensualité (20 ans)
                     </td>
                     {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
+                      <td key={item.id} className="px-3 py-3 font-num text-xs">
                         {item.transaction === "vente"
                           ? `${formatEuros(calculateMortgage(item.price).monthlyPayment)} / mois`
                           : "Location"}
@@ -187,17 +187,17 @@ export function CompareBar() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Surface
                     </td>
                     {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
+                      <td key={item.id} className="px-3 py-3 font-num text-xs">
                         {item.surface} m²
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Pièces / Étage
                     </td>
                     {items.map((item) => (
@@ -207,7 +207,7 @@ export function CompareBar() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Quartier & Métro
                     </td>
                     {items.map((item) => (
@@ -220,17 +220,17 @@ export function CompareBar() {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       DPE / GES
                     </td>
                     {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
+                      <td key={item.id} className="px-3 py-3 font-num text-xs">
                         DPE {item.dpe} ({item.dpeValue}) - GES {item.ges}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
+                    <td className="py-3 font-num text-xs uppercase text-[#55626E]">
                       Statut
                     </td>
                     {items.map((item) => (

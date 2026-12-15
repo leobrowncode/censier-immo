@@ -151,11 +151,11 @@ export function PropertyCard({
         </div>
 
         <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-          <span className="font-mono text-xs tracking-wider text-[#FAF8F4]/90">
+          <span className="font-num text-[11px] font-medium tracking-[0.06em] text-[#FAF8F4]/92">
             {property.reference}
           </span>
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[11px] font-medium ${DPE_COLORS[property.dpe]}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 font-num text-[11px] font-semibold ${DPE_COLORS[property.dpe]}`}
           >
             DPE {property.dpe}
           </span>
@@ -163,17 +163,17 @@ export function PropertyCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2 text-xs uppercase tracking-[0.1em] text-[#55626E]">
+        <div className="flex items-center justify-between gap-2 text-xs uppercase tracking-[0.08em] text-[#55626E]">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-[#B8965A]" />
             <span>{property.quarter} - Paris 5e</span>
           </span>
-          <span className="font-mono text-[11px] normal-case text-[#55626E]">
+          <span className="font-num text-xs font-medium normal-case tracking-normal text-[#55626E]">
             {formatPricePerSqm(property.price, property.surface)}
           </span>
         </div>
 
-        <h3 className="mt-2 font-serif text-xl font-medium leading-snug text-[#16212B] transition-colors group-hover:text-[#1B2A36]">
+        <h3 className="mt-2 font-serif text-[1.22rem] font-normal leading-snug text-[#16212B] transition-colors group-hover:text-[#1B2A36]">
           {property.title}
         </h3>
 
@@ -186,7 +186,7 @@ export function PropertyCard({
         <div className="mt-auto pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[#1B2A36]/10 pt-3.5">
             <span
-              className={`font-serif text-2xl font-semibold tracking-tight ${
+              className={`font-num text-[1.32rem] font-semibold tracking-[-0.01em] ${
                 isClosed ? "text-[#55626E] line-through" : "text-[#1B2A36]"
               }`}
             >
@@ -198,13 +198,13 @@ export function PropertyCard({
             </span>
 
             {monthlyEstimate && !isClosed && (
-              <span className="font-mono text-[11px] text-[#55626E]">
+              <span className="font-num text-xs text-[#55626E]">
                 ~{formatEuros(monthlyEstimate)} / mois
               </span>
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-xs text-[#55626E]">
+          <div className="mt-3 flex flex-wrap items-center gap-4 font-num text-xs font-medium text-[#55626E]">
             <span className="inline-flex items-center gap-1.5">
               <Maximize2 className="h-3.5 w-3.5 text-[#B8965A]" />
               {property.surface} m²

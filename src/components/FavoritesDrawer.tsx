@@ -94,7 +94,7 @@ export function FavoritesDrawer() {
                         >
                           {item.title}
                         </Link>
-                        <p className="font-mono text-xs text-[#1B2A36]">
+                        <p className="font-num text-xs text-[#1B2A36]">
                           {formatPrice(
                             item.price,
                             item.transaction,
@@ -104,7 +104,7 @@ export function FavoritesDrawer() {
                       </div>
 
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="font-mono text-[11px] text-[#55626E]">
+                        <span className="font-num text-[11px] text-[#55626E]">
                           {item.surface} m² - {item.quarter}
                         </span>
                         <div className="flex items-center gap-1.5">

@@ -48,7 +48,7 @@ export default function EstimationPage() {
         <div className="lg:col-span-8">
           {submitted ? (
             <div className="border border-[#1B2A36]/18 bg-white p-8">
-              <div className="inline-flex items-center gap-2 bg-[#1B2A36] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#D6BC88]">
+              <div className="inline-flex items-center gap-2 bg-[#1B2A36] px-3 py-1 font-num text-xs uppercase tracking-wider text-[#D6BC88]">
                 <Check className="h-3.5 w-3.5" />
                 <span>Demande enregistrée (mode démo)</span>
               </div>
@@ -57,7 +57,7 @@ export default function EstimationPage() {
                 Votre demande d&apos;estimation est prête
               </h2>
 
-              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#1B2A36]/12 pt-5 font-mono text-xs text-[#55626E]">
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#1B2A36]/12 pt-5 font-num text-xs text-[#55626E]">
                 <div>
                   <span className="block uppercase text-[#1B2A36]">Bien</span>
                   {propertyType} - {surface} m² - {rooms} p.
@@ -167,7 +167,7 @@ export default function EstimationPage() {
                     value={surface}
                     onChange={(e) => setSurface(e.target.value)}
                     placeholder="Ex. 74"
-                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
                   />
                 </div>
 
@@ -182,7 +182,7 @@ export default function EstimationPage() {
                     id="e-rooms"
                     value={rooms}
                     onChange={(e) => setRooms(e.target.value)}
-                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
                   >
                     <option value="1">1 pièce</option>
                     <option value="2">2 pièces</option>
@@ -262,7 +262,7 @@ export default function EstimationPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="06 00 00 00 00"
-                      className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm focus:border-[#1B2A36] focus:outline-none"
+                      className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -297,7 +297,7 @@ export default function EstimationPage() {
 
         <aside className="lg:col-span-4 space-y-5">
           <div className="border border-[#1B2A36]/15 bg-[#1B2A36] p-6 text-[#FAF8F4]">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#C9AA71]">
+            <p className="font-num text-xs uppercase tracking-[0.16em] text-[#C9AA71]">
               Censier Immobilier
             </p>
             <p className="mt-3 font-serif text-2xl font-normal">
@@ -309,7 +309,7 @@ export default function EstimationPage() {
             </div>
             <a
               href={AGENCY.phoneHref}
-              className="mt-6 flex w-full items-center justify-center gap-2 border border-[#C9AA71]/55 py-3 font-mono text-xs tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#FAF8F4] hover:text-[#1B2A36]"
+              className="mt-6 flex w-full items-center justify-center gap-2 border border-[#C9AA71]/55 py-3 font-num text-xs tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#FAF8F4] hover:text-[#1B2A36]"
             >
               <Phone className="h-3.5 w-3.5 text-[#C9AA71]" />
               <span>{AGENCY.phone}</span>
@@ -317,21 +317,21 @@ export default function EstimationPage() {
           </div>
 
           <div className="border border-[#1B2A36]/13 bg-[#F3EFE6] p-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#55626E]">
+            <p className="font-num text-[11px] uppercase tracking-[0.14em] text-[#55626E]">
               Repères Paris 5e
             </p>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between border-b border-[#1B2A36]/10 pb-2">
                 <dt className="text-[#55626E]">Présence locale</dt>
-                <dd className="font-mono text-[#1B2A36]">Depuis 1994</dd>
+                <dd className="font-num text-[#1B2A36]">Depuis 1994</dd>
               </div>
               <div className="flex justify-between border-b border-[#1B2A36]/10 pb-2">
                 <dt className="text-[#55626E]">Rendez-vous</dt>
-                <dd className="font-mono text-[#1B2A36]">Sous 48h</dd>
+                <dd className="font-num text-[#1B2A36]">Sous 48h</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-[#55626E]">Avis de valeur</dt>
-                <dd className="font-mono text-[#1B2A36]">Offert</dd>
+                <dd className="font-num text-[#1B2A36]">Offert</dd>
               </div>
             </dl>
           </div>

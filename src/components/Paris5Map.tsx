@@ -105,7 +105,7 @@ export function Paris5Map({ highlight, showAgency = true }: Paris5MapProps) {
             fontSize="6.5"
             fontWeight="600"
             fill="#1B2A36"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
           >
             M
           </text>
@@ -114,7 +114,7 @@ export function Paris5Map({ highlight, showAgency = true }: Paris5MapProps) {
             y="3"
             fontSize="7.5"
             fill="#1B2A36"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
           >
             Censier-Daubenton (L7)
           </text>
@@ -139,7 +139,7 @@ export function Paris5Map({ highlight, showAgency = true }: Paris5MapProps) {
               textAnchor="middle"
               fill="#FAF8F4"
               fontSize="7.5"
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-sans)"
             >
               Agence - 2 rue de Bazeilles
             </text>
