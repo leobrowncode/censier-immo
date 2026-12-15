@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  IBM_Plex_Sans,
-  IBM_Plex_Mono,
-} from "next/font/google";
+import { Albert_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import { PropertiesProvider } from "@/context/PropertiesContext";
 import { DemoBanner } from "@/components/DemoBanner";
@@ -12,25 +8,18 @@ import { Footer } from "@/components/Footer";
 import { CompareBar } from "@/components/CompareBar";
 import { FavoritesDrawer } from "@/components/FavoritesDrawer";
 
-const cormorant = Cormorant_Garamond({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  axes: ["opsz"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
-const ibmSans = IBM_Plex_Sans({
+const albertSans = Albert_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-ibm-sans",
-  display: "swap",
-});
-
-const ibmMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-ibm-mono",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-albert-sans",
   display: "swap",
 });
 
@@ -48,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${cormorant.variable} ${ibmSans.variable} ${ibmMono.variable}`}
+      className={`${newsreader.variable} ${albertSans.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#16212B]">
         <PropertiesProvider>
