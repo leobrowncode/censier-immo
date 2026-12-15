@@ -71,7 +71,7 @@ export function Paris5InteractiveMap({
             y="26"
             fill={labelColor}
             fontSize="11"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
             letterSpacing="0.2em"
           >
             LA SEINE
@@ -179,7 +179,7 @@ export function Paris5InteractiveMap({
                 fontSize="8.5"
                 fontWeight="600"
                 fill={isDark ? "#FAF8F4" : "#1B2A36"}
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--font-sans)"
               >
                 M
               </text>
@@ -219,7 +219,7 @@ export function Paris5InteractiveMap({
               fill={isDark ? "#14202A" : "#FAF8F4"}
               fontSize="9.5"
               fontWeight="500"
-              fontFamily="var(--font-mono)"
+              fontFamily="var(--font-sans)"
             >
               Agence - 2 rue Bazeilles
             </text>
@@ -259,7 +259,7 @@ export function Paris5InteractiveMap({
                 top: `${prop.coordinates.y}%`,
               }}
               aria-label={`${prop.title} - ${formatCompactPrice(prop.price, prop.transaction)}`}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 border px-2.5 py-1 font-mono text-[11px] font-medium tracking-tight transition-all duration-150 ${pillClass}`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 border px-2.5 py-1 font-num text-[11px] font-medium tracking-tight transition-all duration-150 ${pillClass}`}
             >
               <span>{formatCompactPrice(prop.price, prop.transaction)}</span>
             </button>
@@ -268,7 +268,7 @@ export function Paris5InteractiveMap({
 
         {/* Légende compacte */}
         <div
-          className={`absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider ${
+          className={`absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border px-3 py-1.5 font-num text-[10px] uppercase tracking-wider ${
             isDark
               ? "border-[#FAF8F4]/12 bg-[#14202A]/90 text-[#FAF8F4]/75"
               : "border-[#1B2A36]/15 bg-[#FAF8F4]/95 text-[#55626E]"

@@ -11,7 +11,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-4 flex flex-col items-start">
             <CensierLogo variant="stacked" tone="light" />
-            <p className="mt-5 font-mono text-xs uppercase tracking-[0.14em] text-[#C9AA71]">
+            <p className="mt-5 font-num text-xs uppercase tracking-[0.14em] text-[#C9AA71]">
               Paris 5e - Depuis {AGENCY.foundedYear}
             </p>
           </div>
@@ -31,7 +31,7 @@ export function Footer() {
               <Phone className="h-4 w-4 shrink-0 text-[#C9AA71]" />
               <a
                 href={AGENCY.phoneHref}
-                className="font-mono text-xs tracking-wider hover:text-[#D6BC88]"
+                className="font-num text-xs tracking-wider hover:text-[#D6BC88]"
               >
                 {AGENCY.phone}
               </a>

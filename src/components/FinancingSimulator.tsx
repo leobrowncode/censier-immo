@@ -44,8 +44,8 @@ export function FinancingSimulator({
 
   const mutedText = isDark ? "text-[#FAF8F4]/65" : "text-[#55626E]";
   const inputClass = isDark
-    ? "h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-mono text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
-    : "h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm text-[#16212B] focus:border-[#1B2A36] focus:outline-none";
+    ? "h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-num text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
+    : "h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm text-[#16212B] focus:border-[#1B2A36] focus:outline-none";
 
   return (
     <div className={`${cardClass} p-6`}>
@@ -60,7 +60,7 @@ export function FinancingSimulator({
             text="Estimation indicative hors assurance emprunteur, incluant des frais de notaire dans l'ancien estimés à 7,5 %."
           />
         </div>
-        <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#C9AA71]">
+        <span className="font-num text-xs font-medium uppercase tracking-[0.12em] text-[#C9AA71]">
           {years} ans - {rate.toFixed(2).replace(".", ",")} %
         </span>
       </div>
@@ -95,7 +95,7 @@ export function FinancingSimulator({
               >
                 Apport personnel
               </label>
-              <span className="font-mono text-xs">
+              <span className="font-num text-xs font-medium">
                 {downPercent} % ({formatEuros(sim.downPaymentAmount)})
               </span>
             </div>
@@ -124,7 +124,7 @@ export function FinancingSimulator({
                     key={y}
                     type="button"
                     onClick={() => setYears(y)}
-                    className={`h-10 border font-mono text-xs transition-colors ${
+                    className={`h-10 border font-num text-xs font-medium transition-colors ${
                       years === y
                         ? isDark
                           ? "border-[#C9AA71] bg-[#C9AA71] text-[#14202A] font-medium"
@@ -189,34 +189,34 @@ export function FinancingSimulator({
           }`}
         >
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#B8965A]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#B8965A]">
               Mensualité estimée
             </p>
-            <p className="mt-1 font-serif text-4xl font-semibold tracking-tight">
+            <p className="mt-1.5 font-num text-[2.1rem] font-semibold leading-none tracking-[-0.015em]">
               {formatEuros(sim.monthlyPayment)}
-              <span className={`ml-1 font-sans text-xs font-normal ${mutedText}`}>
+              <span className={`ml-1.5 text-xs font-normal tracking-normal ${mutedText}`}>
                 / mois
               </span>
             </p>
           </div>
 
-          <dl className="mt-5 space-y-2 border-t border-current/12 pt-4 font-mono text-xs">
+          <dl className="mt-5 space-y-2.5 border-t border-current/12 pt-4 font-num text-xs">
             <div className="flex justify-between">
               <dt className={mutedText}>Frais de notaire (7,5 %)</dt>
-              <dd>{formatEuros(sim.notaryFees)}</dd>
+              <dd className="font-medium">{formatEuros(sim.notaryFees)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className={mutedText}>Capital emprunté</dt>
-              <dd>{formatEuros(sim.loanAmount)}</dd>
+              <dd className="font-medium">{formatEuros(sim.loanAmount)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className={mutedText}>Coût du crédit</dt>
-              <dd>{formatEuros(sim.totalInterest)}</dd>
+              <dd className="font-medium">{formatEuros(sim.totalInterest)}</dd>
             </div>
             {showYield && (
-              <div className="flex justify-between border-t border-current/12 pt-2 text-[#D6BC88]">
+              <div className="flex justify-between border-t border-current/12 pt-2.5 text-[#D6BC88]">
                 <dt>Rendement brut</dt>
-                <dd>{grossYield.toFixed(2).replace(".", ",")} %</dd>
+                <dd className="font-semibold">{grossYield.toFixed(2).replace(".", ",")} %</dd>
               </div>
             )}
           </dl>

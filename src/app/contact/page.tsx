@@ -77,7 +77,7 @@ function ContactContent() {
                 <Phone className="h-4 w-4 shrink-0 text-[#C9AA71]" />
                 <a
                   href={AGENCY.phoneHref}
-                  className="font-mono text-sm tracking-wider text-[#FAF8F4] hover:text-[#D6BC88]"
+                  className="font-num text-sm tracking-wider text-[#FAF8F4] hover:text-[#D6BC88]"
                 >
                   {AGENCY.phone}
                 </a>
@@ -107,14 +107,14 @@ function ContactContent() {
         <div className="lg:col-span-7">
           {submitted ? (
             <div className="border border-[#1B2A36]/18 bg-white p-8">
-              <div className="inline-flex items-center gap-2 bg-[#1B2A36] px-3 py-1 font-mono text-xs uppercase tracking-wider text-[#D6BC88]">
+              <div className="inline-flex items-center gap-2 bg-[#1B2A36] px-3 py-1 font-num text-xs uppercase tracking-wider text-[#D6BC88]">
                 <Check className="h-3.5 w-3.5" />
                 <span>Message enregistré (mode démo)</span>
               </div>
               <h2 className="mt-5 font-serif text-3xl text-[#16212B]">
                 Merci, {name}
               </h2>
-              <p className="mt-2 font-mono text-xs text-[#55626E]">
+              <p className="mt-2 font-num text-xs text-[#55626E]">
                 Objet : {subject} - Destinataire : {AGENCY.email}
               </p>
               <button
@@ -191,7 +191,7 @@ function ContactContent() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="06 00 00 00 00"
-                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="h-11 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
                   />
                 </div>
 
