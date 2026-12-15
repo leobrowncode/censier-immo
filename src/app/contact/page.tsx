@@ -6,9 +6,11 @@ import { Check, Clock, Mail, MapPin, Phone, TrainFront } from "lucide-react";
 import { AGENCY } from "@/lib/agency";
 import { Paris5Map } from "@/components/Paris5Map";
 import { InfoTip } from "@/components/InfoTip";
+import { useProperties } from "@/context/PropertiesContext";
 
 function ContactContent() {
   const searchParams = useSearchParams();
+  const { addLead } = useProperties();
   const initialSubject =
     searchParams.get("objet") === "gestion"
       ? "Gestion locative / Syndic"
@@ -23,6 +25,14 @@ function ContactContent() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    addLead({
+      kind: "contact",
+      name,
+      phone: phone || "Non renseigné",
+      email,
+      subject,
+      details: message,
+    });
     setSubmitted(true);
   }
 

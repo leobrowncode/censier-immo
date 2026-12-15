@@ -8,8 +8,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Heart,
   MapPin,
   Phone,
+  Scale,
   TrainFront,
 } from "lucide-react";
 import { useProperties } from "@/context/PropertiesContext";
@@ -21,11 +23,19 @@ import {
 import { AGENCY } from "@/lib/agency";
 import { EnergyLabel } from "@/components/EnergyLabel";
 import { Paris5Map } from "@/components/Paris5Map";
+import { FinancingSimulator } from "@/components/FinancingSimulator";
 import { InfoTip } from "@/components/InfoTip";
 
 export default function PropertyDetailPage() {
   const params = useParams<{ slug: string }>();
-  const { getBySlug } = useProperties();
+  const {
+    getBySlug,
+    favorites,
+    toggleFavorite,
+    compareIds,
+    toggleCompare,
+    addLead,
+  } = useProperties();
   const property = getBySlug(params.slug);
 
   const [activeImage, setActiveImage] = useState(0);
@@ -56,6 +66,8 @@ export default function PropertyDetailPage() {
   const images = property.images.length > 0 ? property.images : [];
   const safeIndex = activeImage < images.length ? activeImage : 0;
   const isClosed = property.status === "vendu" || property.status === "loue";
+  const isFav = favorites.includes(property.id);
+  const isComparing = compareIds.includes(property.id);
 
   function prevImg() {
     setActiveImage((i) => (i === 0 ? images.length - 1 : i - 1));
@@ -67,18 +79,62 @@ export default function PropertyDetailPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!property) return;
+    addLead({
+      kind: "visite",
+      name,
+      phone,
+      email,
+      subject: slot,
+      propertyRef: property.reference,
+      propertyTitle: property.title,
+      details: message,
+    });
     setSubmitted(true);
   }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link
-        href="/biens"
-        className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#55626E] transition-colors hover:text-[#1B2A36]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Catalogue des biens</span>
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/biens"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#55626E] transition-colors hover:text-[#1B2A36]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Catalogue des biens</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleCompare(property.id)}
+            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs uppercase tracking-[0.1em] transition-colors ${
+              isComparing
+                ? "border-[#B8965A] bg-[#B8965A] text-[#14202A]"
+                : "border-[#1B2A36]/20 bg-white text-[#1B2A36] hover:border-[#1B2A36]"
+            }`}
+          >
+            <Scale className="h-3.5 w-3.5" />
+            <span>{isComparing ? "Dans le comparateur" : "Comparer"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleFavorite(property.id)}
+            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs uppercase tracking-[0.1em] transition-colors ${
+              isFav
+                ? "border-[#B8965A] bg-[#1B2A36] text-[#D6BC88]"
+                : "border-[#1B2A36]/20 bg-white text-[#1B2A36] hover:border-[#1B2A36]"
+            }`}
+          >
+            <Heart
+              className="h-3.5 w-3.5"
+              fill={isFav ? "currentColor" : "none"}
+            />
+            <span>{isFav ? "Sauvegardé" : "Sauvegarder"}</span>
+          </button>
+        </div>
+      </div>
 
       {/* En-tête fiche */}
       <div className="mt-6 flex flex-col justify-between gap-6 border-b border-[#1B2A36]/13 pb-6 lg:flex-row lg:items-end">
@@ -256,6 +312,17 @@ export default function PropertyDetailPage() {
             </div>
           </div>
 
+          {/* Simulateur de financement (pour les ventes) */}
+          {property.transaction === "vente" && (
+            <div className="mt-12">
+              <FinancingSimulator
+                key={property.id}
+                initialPrice={property.price}
+                tone="light"
+              />
+            </div>
+          )}
+
           {/* DPE / GES */}
           <div className="mt-12">
             <div className="mb-4 flex items-center gap-2">
@@ -301,7 +368,7 @@ export default function PropertyDetailPage() {
               </h2>
               <InfoTip
                 align="right"
-                text="Simulation de prise de contact en mode démo : aucun email n'est envoyé."
+                text="En mode démo, cette demande est immédiatement visible dans l'onglet Demandes de l'Espace agence."
               />
             </div>
 
@@ -309,18 +376,26 @@ export default function PropertyDetailPage() {
               <div className="mt-6 border border-[#1B2A36]/15 bg-[#F3EFE6] p-5">
                 <div className="flex items-center gap-2 text-sm font-medium text-[#1B2A36]">
                   <Check className="h-4 w-4 text-[#B8965A]" />
-                  <span>Demande enregistrée (mode démo)</span>
+                  <span>Demande enregistrée</span>
                 </div>
                 <p className="mt-2 font-mono text-xs text-[#55626E]">
                   Réf. {property.reference} - {slot}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="mt-4 text-xs uppercase tracking-[0.12em] text-[#1B2A36] underline underline-offset-4"
-                >
-                  Nouvelle demande
-                </button>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <Link
+                    href="/espace-agence?tab=demandes"
+                    className="text-xs font-medium uppercase tracking-[0.12em] text-[#B8965A] underline underline-offset-4"
+                  >
+                    Voir dans l&apos;Espace agence
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="text-xs uppercase tracking-[0.12em] text-[#1B2A36] underline underline-offset-4"
+                  >
+                    Nouvelle demande
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">

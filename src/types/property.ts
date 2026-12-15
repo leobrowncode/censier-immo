@@ -45,6 +45,23 @@ export interface Property {
   };
 }
 
+export type LeadKind = "visite" | "estimation" | "contact";
+export type LeadStatus = "nouveau" | "rappele" | "planifie";
+
+export interface Lead {
+  id: string;
+  kind: LeadKind;
+  status: LeadStatus;
+  name: string;
+  phone: string;
+  email: string;
+  subject: string;
+  propertyRef?: string;
+  propertyTitle?: string;
+  details?: string;
+  createdAt: string;
+}
+
 export const PARIS_5_QUARTERS = [
   "Rue Mouffetard",
   "Censier-Daubenton",
@@ -54,6 +71,39 @@ export const PARIS_5_QUARTERS = [
   "Port-Royal",
   "Gobelins",
   "Panthéon",
+] as const;
+
+export const PARIS_5_AREAS = [
+  {
+    quarter: "Rue Mouffetard",
+    metro: "Place Monge (L7)",
+    image: "/images/biens/paris5-mouffetard.jpg",
+  },
+  {
+    quarter: "Jardin des Plantes",
+    metro: "Jussieu (L7, L10)",
+    image: "/images/biens/living-2.jpg",
+  },
+  {
+    quarter: "Censier-Daubenton",
+    metro: "Censier-Daubenton (L7)",
+    image: "/images/biens/studio-1.jpg",
+  },
+  {
+    quarter: "Place Monge",
+    metro: "Place Monge (L7)",
+    image: "/images/biens/apt-bright.jpg",
+  },
+  {
+    quarter: "Port-Royal",
+    metro: "Port-Royal (RER B)",
+    image: "/images/biens/paris-studio-2.jpg",
+  },
+  {
+    quarter: "Rue Claude Bernard",
+    metro: "Censier-Daubenton (L7)",
+    image: "/images/biens/apt-classic.jpg",
+  },
 ] as const;
 
 export const IMAGE_PRESETS = [

@@ -6,8 +6,10 @@ import { Check, Phone } from "lucide-react";
 import { AGENCY } from "@/lib/agency";
 import { PARIS_5_QUARTERS } from "@/types/property";
 import { InfoTip } from "@/components/InfoTip";
+import { useProperties } from "@/context/PropertiesContext";
 
 export default function EstimationPage() {
+  const { addLead } = useProperties();
   const [propertyType, setPropertyType] = useState("Appartement");
   const [quarter, setQuarter] = useState<string>(PARIS_5_QUARTERS[0]);
   const [address, setAddress] = useState("");
@@ -22,6 +24,14 @@ export default function EstimationPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    addLead({
+      kind: "estimation",
+      name,
+      phone,
+      email,
+      subject: `${propertyType} - ${surface} m² - ${quarter}`,
+      details: `${address}, ${rooms} p., ${floor || "étage non précisé"}, ${condition}`,
+    });
     setSubmitted(true);
   }
 

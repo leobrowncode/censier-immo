@@ -3,20 +3,41 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, KeyRound, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  Building2,
+  Calculator,
+  Home,
+  KeyRound,
+  Map,
+  Search,
+  Store,
+} from "lucide-react";
 import { AGENCY } from "@/lib/agency";
 import { useProperties } from "@/context/PropertiesContext";
 import { PropertyCard } from "@/components/PropertyCard";
 import { InfoTip } from "@/components/InfoTip";
+import { PARIS_5_AREAS } from "@/types/property";
 
 type SearchMode = "acheter" | "louer" | "commercial";
-type QuickFilter = "tous" | "vente" | "location" | "commercial";
+type QuickFilter = "tous" | "vente" | "location" | "commercial" | "exclusivite";
+
+const INTENT_SHORTCUTS = [
+  { href: "/biens?transaction=vente", label: "Acheter", icon: Home },
+  { href: "/biens?transaction=location", label: "Louer", icon: KeyRound },
+  { href: "/biens?status=exclusivite", label: "Exclusivités", icon: Award },
+  { href: "/biens?category=commercial", label: "Commerces", icon: Store },
+  { href: "/biens?vue=carte", label: "Carte 5e", icon: Map },
+  { href: "/estimation", label: "Estimer", icon: Calculator },
+] as const;
 
 export default function HomePage() {
   const router = useRouter();
   const { properties } = useProperties();
 
   const [mode, setMode] = useState<SearchMode>("acheter");
+  const [query, setQuery] = useState<string>("");
   const [propertyType, setPropertyType] = useState<string>("tous");
   const [maxBudget, setMaxBudget] = useState<string>("");
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("tous");
@@ -32,10 +53,34 @@ export default function HomePage() {
       if (quickFilter === "commercial") {
         return item.category === "commercial";
       }
+      if (quickFilter === "exclusivite") {
+        return item.status === "exclusivite";
+      }
       return true;
     });
     return filtered.slice(0, 6);
   }, [properties, quickFilter]);
+
+  const areaStats = useMemo(() => {
+    return PARIS_5_AREAS.map((area) => {
+      const matching = properties.filter((p) => p.quarter === area.quarter);
+      const sales = matching.filter(
+        (p) => p.transaction === "vente" && p.surface > 0
+      );
+      const avgSqm =
+        sales.length > 0
+          ? Math.round(
+              sales.reduce((acc, p) => acc + p.price / p.surface, 0) /
+                sales.length
+            )
+          : null;
+      return {
+        ...area,
+        count: matching.length,
+        avgSqm,
+      };
+    });
+  }, [properties]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -48,6 +93,9 @@ export default function HomePage() {
       params.set("category", "habitation");
     } else if (mode === "commercial") {
       params.set("category", "commercial");
+    }
+    if (query.trim()) {
+      params.set("q", query.trim());
     }
     if (propertyType !== "tous") {
       params.set("type", propertyType);
@@ -69,10 +117,10 @@ export default function HomePage() {
             alt="Architecture de Paris 5e arrondissement"
             className="h-full w-full object-cover object-center opacity-28"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#14202A]/80 via-[#1B2A36]/75 to-[#1B2A36]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#14202A]/82 via-[#1B2A36]/75 to-[#1B2A36]" />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
           <div className="max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#C9AA71]/50 pb-2 font-mono text-xs uppercase tracking-[0.16em] text-[#D6BC88]">
               <span>{AGENCY.fullAddress}</span>
@@ -85,39 +133,66 @@ export default function HomePage() {
             </h1>
           </div>
 
-          {/* Barre de recherche rapide */}
+          {/* Barre de recherche rapide enrichie */}
           <form
             onSubmit={handleSearch}
             className="mt-10 border border-[#FAF8F4]/18 bg-[#FAF8F4] p-4 text-[#16212B] shadow-[0_24px_60px_-25px_rgba(0,0,0,0.55)] sm:p-5"
           >
-            <div className="mb-4 flex flex-wrap gap-2 border-b border-[#1B2A36]/12 pb-3">
-              {(
-                [
-                  { id: "acheter", label: "Acheter" },
-                  { id: "louer", label: "Louer" },
-                  { id: "commercial", label: "Locaux commerciaux" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setMode(tab.id);
-                    setMaxBudget("");
-                  }}
-                  className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
-                    mode === tab.id
-                      ? "bg-[#1B2A36] text-[#FAF8F4]"
-                      : "bg-transparent text-[#55626E] hover:bg-[#F3EFE6] hover:text-[#1B2A36]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#1B2A36]/12 pb-3">
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { id: "acheter", label: "Acheter" },
+                    { id: "louer", label: "Louer" },
+                    { id: "commercial", label: "Locaux commerciaux" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setMode(tab.id);
+                      setMaxBudget("");
+                    }}
+                    className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                      mode === tab.id
+                        ? "bg-[#1B2A36] text-[#FAF8F4]"
+                        : "bg-transparent text-[#55626E] hover:bg-[#F3EFE6] hover:text-[#1B2A36]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <Link
+                href="/biens?vue=carte"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
+              >
+                <Map className="h-3.5 w-3.5 text-[#B8965A]" />
+                <span>Vue carte</span>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-              <div className="sm:col-span-5">
+              <div className="sm:col-span-4">
+                <label
+                  htmlFor="hero-query"
+                  className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-[#55626E]"
+                >
+                  Quartier ou rue
+                </label>
+                <input
+                  id="hero-query"
+                  type="text"
+                  placeholder="Mouffetard, Monge, CI-501..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-11 w-full border border-[#1B2A36]/18 bg-white px-3 text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
                 <label
                   htmlFor="hero-type"
                   className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-[#55626E]"
@@ -143,7 +218,7 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="sm:col-span-4">
+              <div className="sm:col-span-3">
                 <label
                   htmlFor="hero-budget"
                   className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-[#55626E]"
@@ -164,10 +239,10 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="flex items-end sm:col-span-3">
+              <div className="flex items-end sm:col-span-2">
                 <button
                   type="submit"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#1B2A36] px-5 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4] transition-colors hover:bg-[#253847]"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#1B2A36] px-4 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4] transition-colors hover:bg-[#253847]"
                 >
                   <Search className="h-4 w-4 text-[#C9AA71]" />
                   <span>Rechercher</span>
@@ -178,6 +253,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Raccourcis d'accès rapide */}
+      <section className="border-b border-[#1B2A36]/12 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {INTENT_SHORTCUTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="group flex items-center gap-3 border border-[#1B2A36]/12 bg-[#FAF8F4] px-4 py-3.5 transition-all hover:border-[#B8965A] hover:bg-white"
+                >
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[#1B2A36]/12 bg-white text-[#1B2A36] transition-colors group-hover:border-[#B8965A] group-hover:bg-[#1B2A36] group-hover:text-[#D6BC88]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="text-xs font-medium uppercase tracking-[0.1em] text-[#16212B]">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Sélection de biens à la une */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="flex flex-col justify-between gap-5 border-b border-[#1B2A36]/13 pb-6 md:flex-row md:items-end">
@@ -185,7 +285,7 @@ export default function HomePage() {
             <h2 className="font-serif text-3xl font-normal tracking-tight text-[#16212B] sm:text-4xl">
               Biens à la une
             </h2>
-            <InfoTip text="Sélection d'annonces de démonstration dans Paris 5e, synchronisée en temps réel avec l'Espace agence." />
+            <InfoTip text="Sélection d'annonces de démonstration dans Paris 5e. Sauvegardez ou comparez jusqu'à 3 biens directement depuis les cartes." />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -194,7 +294,8 @@ export default function HomePage() {
                 { id: "tous", label: "Tous" },
                 { id: "vente", label: "Vente" },
                 { id: "location", label: "Location" },
-                { id: "commercial", label: "Locaux commerciaux" },
+                { id: "exclusivite", label: "Exclusivités" },
+                { id: "commercial", label: "Commerces" },
               ] as const
             ).map((f) => (
               <button
@@ -219,7 +320,7 @@ export default function HomePage() {
           ))}
         </div>
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link
             href="/biens"
             className="inline-flex items-center gap-3 border border-[#1B2A36] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1B2A36] transition-colors hover:bg-[#1B2A36] hover:text-[#FAF8F4]"
@@ -227,6 +328,69 @@ export default function HomePage() {
             <span>Voir tout le catalogue</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <Link
+            href="/biens?vue=carte"
+            className="inline-flex items-center gap-2 border border-[#1B2A36]/22 bg-white px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1B2A36] transition-colors hover:border-[#B8965A]"
+          >
+            <Map className="h-4 w-4 text-[#B8965A]" />
+            <span>Explorer sur la carte</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Explorer par quartier - Paris 5e */}
+      <section className="border-t border-[#1B2A36]/12 bg-[#F3EFE6]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#1B2A36]/13 pb-6 sm:flex-row sm:items-end">
+            <div className="flex items-center gap-2.5">
+              <h2 className="font-serif text-3xl font-normal tracking-tight text-[#16212B] sm:text-4xl">
+                Quartiers du 5e arrondissement
+              </h2>
+              <InfoTip text="Accès direct aux biens disponibles par micro-quartier de Paris 5e, avec prix moyen au m² calculé sur le portefeuille en ligne." />
+            </div>
+            <Link
+              href="/biens?vue=carte"
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
+            >
+              <span>Carte interactive</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {areaStats.map((area) => (
+              <Link
+                key={area.quarter}
+                href={`/biens?quarter=${encodeURIComponent(area.quarter)}`}
+                className="group relative flex items-center gap-4 border border-[#1B2A36]/13 bg-[#FAF8F4] p-3.5 transition-all hover:border-[#1B2A36]/40 hover:bg-white"
+              >
+                <div className="h-20 w-24 shrink-0 overflow-hidden border border-[#1B2A36]/12">
+                  <img
+                    src={area.image}
+                    alt={area.quarter}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-serif text-xl font-medium text-[#16212B] group-hover:text-[#1B2A36]">
+                    {area.quarter}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#55626E]">{area.metro}</p>
+                  <div className="mt-2 flex items-center gap-3 font-mono text-[11px] text-[#1B2A36]">
+                    <span>
+                      {area.count} {area.count > 1 ? "biens" : "bien"}
+                    </span>
+                    {area.avgSqm && (
+                      <span className="text-[#B8965A]">
+                        {new Intl.NumberFormat("fr-FR").format(area.avgSqm)} €/m²
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#55626E] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1B2A36]" />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -296,7 +460,7 @@ export default function HomePage() {
       </section>
 
       {/* Ancrage Paris 5e depuis 1994 + Estimation */}
-      <section className="bg-[#F3EFE6]">
+      <section className="bg-[#FAF8F4]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -321,7 +485,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 border border-[#1B2A36]/13 bg-[#FAF8F4]">
+              <div className="mt-6 grid grid-cols-3 border border-[#1B2A36]/13 bg-[#F3EFE6]">
                 <div className="border-r border-[#1B2A36]/13 p-4">
                   <p className="font-serif text-3xl text-[#1B2A36]">1994</p>
                   <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#55626E]">

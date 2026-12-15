@@ -9,6 +9,8 @@ import { PropertiesProvider } from "@/context/PropertiesContext";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CompareBar } from "@/components/CompareBar";
+import { FavoritesDrawer } from "@/components/FavoritesDrawer";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -54,6 +56,8 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <CompareBar />
+          <FavoritesDrawer />
         </PropertiesProvider>
       </body>
     </html>

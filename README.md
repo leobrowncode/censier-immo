@@ -1,38 +1,34 @@
-# Censier Immobilier - Démo de site vitrine et gestion d'annonces
+# Censier Immobilier - Démo vitrine et cockpit agence
 
-Démo complète conçue pour l'agence immobilière parisienne **Censier Immobilier** (2 rue de Bazeilles, 75005 Paris - fondée en 1994), prête pour un déploiement immédiat sur Vercel.
+Démo complète pour **Censier Immobilier** (2 rue de Bazeilles, 75005 Paris, fondée en 1994), fidèle à l'identité visuelle de la devanture (bleu ardoise `#1B2A36`, pierre parisienne `#FAF8F4`, laiton `#B8965A`, logotype fontaine) et enrichie de fonctionnalités inspirées des références modernes du secteur (Nawy, Fredy).
 
-## Direction artistique
+## Parcours disponibles
 
-- **Palette fidèle à la devanture** : bleu ardoise / bleu nuit parisien (`#1B2A36`, `#14202A`), pierre parisienne / ivoire chaud (`#FAF8F4`, `#F3EFE6`), encre sombre (`#16212B`) et accents laiton doux (`#B8965A`, `#D6BC88`).
-- **Emblème SVG** : fontaine parisienne (vasque et doubles jets en arche) associée au mot-symbole `CENSIER` en serif capitales et `immobilier` entre deux filets fins.
-- **Typographie** : `Cormorant Garamond` (logo et titres), `IBM Plex Sans` (interface et corps), `IBM Plex Mono` (références, surfaces, prix/m², DPE/GES).
+- **Accueil (`/`)** : hero architectural, moteur de recherche enrichi (quartier/rue, type, budget), raccourcis d'accès rapide, biens à la une avec favoris et comparateur, explorateur des quartiers du 5e arrondissement, métiers et appel à l'estimation.
+- **Catalogue (`/biens`)** : filtres latéraux complets (transaction, catégorie, quartier Paris 5e, pièces, surface, budget, DPE), pills de statut rapides (`Disponibles`, `Exclusivités`, `Vendus / Loués`, `Favoris`), et bascule **Grille / Liste / Carte interactive**.
+- **Fiche détaillée (`/biens/[slug]`)** : galerie photo interactive, favori et comparateur, simulateur de financement crédit + frais de notaire, DPE / GES, plan Paris 5e et formulaire de visite relié en direct à l'Espace agence.
+- **Favoris et Comparateur** : tiroir latéral des biens sauvegardés accessible depuis l'en-tête et comparaison côte à côte jusqu'à 3 biens.
+- **Cockpit Agence (`/espace-agence`)** : interface sombre bleu nuit avec navigation latérale :
+  - **Vue globale** : dernières annonces, 4 KPIs analytiques en direct, courbe d'activité 14 jours et répartition du parc par quartier Paris 5e.
+  - **Annonces** : recherche, bascule Tableau / Grille, édition du prix en ligne, changement de statut en 1 clic et publication instantanée d'une annonce.
+  - **Carte du parc** : plan interactif Paris 5e avec édition du statut directement depuis la carte.
+  - **Demandes** : réception en direct des visites, estimations et contacts soumis depuis le site public.
+  - **Financement** : simulateur acquisition et rendement locatif brut.
+- **Estimation (`/estimation`)** et **Contact (`/contact`)** : formulaires dédiés reliés en temps réel au cockpit agence.
 
-## Pages incluses
-
-- **`/` (Accueil)** : hero inspiré de la devanture, barre de recherche rapide (Acheter / Louer / Locaux commerciaux), sélection de biens à la une avec filtres rapides, présentation des deux métiers (Toutes transactions immobilières et Administration de biens), ancrage Paris 5e depuis 1994 et accès estimation.
-- **`/biens` (Catalogue)** : filtres dynamiques côté client (Vente / Location, Habitation / Local commercial, pièces min, surface min, budget max, tri).
-- **`/biens/[slug]` (Fiche bien)** : galerie photo interactive, caractéristiques clés, étiquettes visuelles DPE / GES, plan schématique Paris 5e et formulaire de demande de visite.
-- **`/espace-agence` (Espace agence démo)** : publication d'une nouvelle annonce, modification de prix en ligne et changement de statut (`Disponible`, `Exclusivité`, `Sous offre`, `Vendu`, `Loué`) avec synchronisation immédiate via `localStorage` et réinitialisation de la démo en un clic.
-- **`/estimation` (Estimation gratuite)** : formulaire structuré d'avis de valeur dans le 5e arrondissement.
-- **`/contact` (Contact)** : coordonnées réelles de l'agence au 2 rue de Bazeilles, 75005 Paris, horaires, métro Censier-Daubenton (Ligne 7), plan d'accès et formulaire.
-
-## Lancement local
+## Lancement en local
 
 ```bash
 npm install
 npm run dev
 ```
 
-Application disponible sur `http://localhost:3000`.
+Application disponible sur [http://localhost:3000](http://localhost:3000).
 
-## Vérification production
+## Build de production
 
 ```bash
 npm run lint
 npm run build
+npm run start
 ```
-
-## Déploiement Vercel
-
-Aucune base de données ni variable d'environnement requise : importer le dépôt sur Vercel et déployer directement.
