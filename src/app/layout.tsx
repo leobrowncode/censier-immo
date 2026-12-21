@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Bodoni_Moda, Funnel_Sans, Zalando_Sans_Expanded } from "next/font/google";
 import "./globals.css";
 import { PropertiesProvider } from "@/context/PropertiesContext";
 import { DemoBanner } from "@/components/DemoBanner";
@@ -8,10 +8,9 @@ import { Footer } from "@/components/Footer";
 import { CompareBar } from "@/components/CompareBar";
 import { FavoritesDrawer } from "@/components/FavoritesDrawer";
 
-const funnelDisplay = Funnel_Display({
+const zalando = Zalando_Sans_Expanded({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-funnel-display",
+  variable: "--font-zalando",
   display: "swap",
 });
 
@@ -24,7 +23,6 @@ const funnelSans = Funnel_Sans({
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  style: ["normal", "italic"],
   axes: ["opsz"],
   variable: "--font-bodoni",
   display: "swap",
@@ -48,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${funnelDisplay.variable} ${funnelSans.variable} ${bodoni.variable}`}
+      className={`${zalando.variable} ${funnelSans.variable} ${bodoni.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-pierre text-ink">
         <PropertiesProvider>

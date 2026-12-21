@@ -18,7 +18,7 @@ Démo complète pour **Censier Immobilier** (2 rue de Bazeilles, 75005 Paris, fo
 
 ## Direction artistique
 
-- **Typographies** : Funnel Display (titres), Funnel Sans (texte) et Bodoni Moda italique en accent éditorial parisien, chargées via `next/font`.
+- **Typographies** : Zalando Sans élargie (titres, accents en graisse fine), Funnel Sans (texte) et Bodoni Moda pour le logo, chargées via `next/font`.
 - **Design system** (`src/app/globals.css`) : tokens `night`, `ardoise`, `pierre`, `craie`, `sable`, `laiton`, boutons pilule (`.btn-*`), champs arrondis (`.field`), pilules de filtre (`.chip`), surfaces et verre dépoli (`.surface`, `.glass`, `.glass-dark`), animations d'apparition (`Reveal`).
 
 ## Carte Google Maps
