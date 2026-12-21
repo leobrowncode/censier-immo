@@ -1,83 +1,102 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, Heart, Menu, Phone, X } from "lucide-react";
 import { AGENCY } from "@/lib/agency";
 import { useProperties } from "@/context/PropertiesContext";
 import { CensierLogo } from "./CensierLogo";
 
 const NAV_LINKS = [
-  { href: "/biens", label: "Biens" },
-  { href: "/estimation", label: "Estimation" },
-  { href: "/contact", label: "Contact" },
-  { href: "/espace-agence", label: "Espace agence" },
+  { href: "/biens", label: "Acheter & louer" },
+  { href: "/biens?vue=carte", label: "Carte" },
+  { href: "/estimation", label: "Estimer" },
+  { href: "/contact", label: "L'agence" },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { favorites, setFavoritesOpen, leads } = useProperties();
 
   const newLeadsCount = leads.filter((l) => l.status === "nouveau").length;
+  const isHome = pathname === "/";
+  const overHero = isHome && !scrolled && !menuOpen;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function isActive(href: string) {
+    const base = href.split("?")[0];
+    if (href.includes("vue=carte")) return false;
+    return pathname === base || pathname.startsWith(`${base}/`);
+  }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#FAF8F4]/14 bg-[#1B2A36]/98 backdrop-blur-sm">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-7">
+      <div
+        className={`mx-auto flex h-16 max-w-[1400px] items-center justify-between rounded-full pl-5 pr-2 transition-all duration-500 ${
+          overHero
+            ? "border border-white/15 bg-white/8 text-craie backdrop-blur-md"
+            : "glass text-ink shadow-[0_10px_40px_-20px_rgba(18,28,36,0.35)]"
+        }`}
+      >
         <Link
           href="/"
           aria-label="Accueil Censier Immobilier"
-          className="transition-opacity hover:opacity-90"
+          className="transition-opacity hover:opacity-80"
         >
-          <CensierLogo variant="horizontal" tone="light" />
+          <CensierLogo variant="horizontal" tone={overHero ? "light" : "dark"} />
         </Link>
 
         <nav
-          className="hidden items-center gap-8 md:flex"
+          className="hidden items-center gap-1 lg:flex"
           aria-label="Navigation principale"
         >
           {NAV_LINKS.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative inline-flex items-center gap-2 py-1 text-sm tracking-[0.06em] uppercase transition-colors ${
+                className={`rounded-full px-4 py-2 text-[0.9375rem] transition-colors ${
                   active
-                    ? "text-[#FAF8F4]"
-                    : "text-[#FAF8F4]/72 hover:text-[#FAF8F4]"
+                    ? overHero
+                      ? "bg-white/15"
+                      : "bg-ardoise text-craie"
+                    : overHero
+                      ? "text-craie/80 hover:bg-white/10 hover:text-craie"
+                      : "text-ink/70 hover:bg-ardoise/6 hover:text-ink"
                 }`}
               >
-                <span>{item.label}</span>
-                {item.href === "/espace-agence" && newLeadsCount > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B8965A] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
-                    {newLeadsCount}
-                  </span>
-                )}
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-0.5 h-px bg-[#C9AA71]" />
-                )}
+                {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFavoritesOpen(true)}
             aria-label="Ouvrir mes favoris"
-            className="relative inline-flex h-9 w-9 items-center justify-center border border-[#FAF8F4]/22 text-[#FAF8F4]/85 transition-colors hover:border-[#C9AA71] hover:text-[#D6BC88]"
+            className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+              overHero ? "hover:bg-white/10" : "hover:bg-ardoise/6"
+            }`}
           >
             <Heart
-              className="h-4 w-4"
-              fill={favorites.length > 0 ? "#C9AA71" : "none"}
+              className="h-[18px] w-[18px]"
+              strokeWidth={1.75}
+              fill={favorites.length > 0 ? "currentColor" : "none"}
             />
             {favorites.length > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
+              <span className="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-laiton px-1 text-[10px] font-semibold text-night">
                 {favorites.length}
               </span>
             )}
@@ -85,78 +104,80 @@ export function Header() {
 
           <a
             href={AGENCY.phoneHref}
-            className="inline-flex items-center gap-2 border border-[#FAF8F4]/25 px-3.5 py-2 font-mono text-xs tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C9AA71] hover:text-[#D6BC88]"
+            aria-label={`Appeler l'agence au ${AGENCY.phone}`}
+            className={`hidden h-11 w-11 items-center justify-center rounded-full transition-colors sm:inline-flex xl:hidden ${
+              overHero ? "hover:bg-white/10" : "hover:bg-ardoise/6"
+            }`}
           >
-            <Phone className="h-3.5 w-3.5 text-[#C9AA71]" />
-            <span>{AGENCY.phone}</span>
+            <Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </a>
-        </div>
-
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            type="button"
-            onClick={() => setFavoritesOpen(true)}
-            aria-label="Ouvrir mes favoris"
-            className="relative inline-flex items-center justify-center border border-[#FAF8F4]/20 p-2 text-[#FAF8F4]"
+          <a
+            href={AGENCY.phoneHref}
+            className={`hidden items-center gap-2 px-3 text-sm tabular-nums xl:inline-flex ${
+              overHero ? "text-craie/80 hover:text-craie" : "text-ink/70 hover:text-ink"
+            }`}
           >
-            <Heart
-              className="h-5 w-5"
-              fill={favorites.length > 0 ? "#C9AA71" : "none"}
-            />
-            {favorites.length > 0 && (
-              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
-                {favorites.length}
+            <Phone className="h-4 w-4" strokeWidth={1.75} />
+            {AGENCY.phone}
+          </a>
+
+          <Link
+            href="/espace-agence"
+            className={`btn btn-sm hidden md:inline-flex ${
+              overHero ? "btn-light" : "btn-primary"
+            }`}
+          >
+            Espace agence
+            {newLeadsCount > 0 ? (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-laiton px-1.5 text-[11px] font-semibold text-night">
+                {newLeadsCount}
               </span>
+            ) : (
+              <ArrowUpRight className="h-4 w-4" />
             )}
-          </button>
+          </Link>
 
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            className="inline-flex items-center justify-center border border-[#FAF8F4]/20 p-2 text-[#FAF8F4]"
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full lg:hidden ${
+              overHero ? "bg-white/12" : "bg-ardoise text-craie"
+            }`}
           >
-            {menuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div className="border-t border-[#FAF8F4]/12 bg-[#14202A] px-4 pb-6 pt-4 md:hidden">
-          <nav className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(`${item.href}/`));
-              return (
+        <div className="glass mx-auto mt-2 max-w-[1400px] animate-fade-up rounded-4xl p-3 shadow-float lg:hidden">
+          <nav className="flex flex-col">
+            {[...NAV_LINKS, { href: "/espace-agence", label: "Espace agence" }].map(
+              (item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`flex items-center justify-between border-b border-[#FAF8F4]/8 py-3 text-sm tracking-[0.08em] uppercase ${
-                    active ? "text-[#D6BC88]" : "text-[#FAF8F4]/85"
+                  className={`flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl tracking-tight ${
+                    isActive(item.href) ? "bg-ardoise text-craie" : "text-ink hover:bg-white"
                   }`}
                 >
                   <span>{item.label}</span>
-                  {item.href === "/espace-agence" && newLeadsCount > 0 && (
-                    <span className="rounded-full bg-[#B8965A] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#14202A]">
+                  {item.href === "/espace-agence" && newLeadsCount > 0 ? (
+                    <span className="rounded-full bg-laiton px-2.5 py-0.5 text-xs font-semibold text-night">
                       {newLeadsCount}
                     </span>
+                  ) : (
+                    <ArrowUpRight className="h-5 w-5 opacity-40" />
                   )}
                 </Link>
-              );
-            })}
+              )
+            )}
           </nav>
-          <a
-            href={AGENCY.phoneHref}
-            className="mt-5 flex w-full items-center justify-center gap-2 border border-[#C9AA71]/50 py-2.5 font-mono text-xs tracking-wider text-[#FAF8F4]"
-          >
-            <Phone className="h-3.5 w-3.5 text-[#C9AA71]" />
-            <span>{AGENCY.phone}</span>
+          <a href={AGENCY.phoneHref} className="btn btn-primary mt-3 w-full">
+            <Phone className="h-4 w-4" />
+            {AGENCY.phone}
           </a>
         </div>
       )}
