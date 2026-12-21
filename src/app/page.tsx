@@ -9,7 +9,6 @@ import { useProperties } from "@/context/PropertiesContext";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertiesGoogleMap } from "@/components/PropertiesGoogleMap";
 import { Reveal } from "@/components/Reveal";
-import { FountainEmblem } from "@/components/CensierLogo";
 import { PARIS_5_AREAS, PARIS_5_QUARTERS } from "@/types/property";
 import { formatPrice } from "@/data/properties";
 import { formatNumber } from "@/lib/finance";
@@ -104,9 +103,11 @@ export default function HomePage() {
               alt="Toits de Paris et Panthéon, 5e arrondissement"
               className="h-full w-full animate-slow-zoom object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-night/55 via-night/20 to-night/85" />
-            <div className="absolute inset-0 bg-gradient-to-r from-night/60 via-transparent to-transparent" />
-            <div className="absolute inset-0 bg-night/35 sm:hidden" />
+            <div className="absolute inset-0 bg-[#1f3a5c] opacity-70 mix-blend-color" />
+            <div className="absolute inset-0 bg-ardoise/40 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-gradient-to-b from-ardoise/60 via-ardoise/15 to-night/85" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ardoise/70 via-ardoise/10 to-transparent" />
+            <div className="absolute inset-0 bg-ardoise/35 sm:hidden" />
           </div>
 
           <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col justify-end px-5 pb-6 pt-32 sm:px-10 sm:pb-10 lg:px-14">
@@ -271,24 +272,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Bandeau quartiers */}
-      <section className="overflow-hidden py-10 sm:py-14" aria-hidden="true">
-        <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-display text-4xl font-light tracking-tight text-ink/80 sm:text-6xl">
-          {[0, 1].map((loop) => (
-            <div key={loop} className="flex items-center gap-10">
-              {PARIS_5_QUARTERS.map((q, i) => (
-                <React.Fragment key={`${loop}-${q}`}>
-                  <span className={i % 2 === 1 ? "accent text-laiton" : ""}>{q}</span>
-                  <FountainEmblem className="h-7 w-9 text-ink/25 sm:h-9 sm:w-12" />
-                </React.Fragment>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Sélection */}
-      <section className="mx-auto max-w-[1400px] px-4 pb-20 sm:px-8 sm:pb-28 lg:px-12">
+      <section className="mx-auto max-w-[1400px] px-4 py-20 sm:px-8 sm:py-28 lg:px-12">
         <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="eyebrow">Sélection Censier</p>
