@@ -50,7 +50,7 @@ export function EnergyLabel({
           <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#1B2A36]">
             DPE - Énergie
           </span>
-          <span className="font-mono text-xs text-[#55626E]">
+          <span className="font-num text-xs text-[#55626E]">
             {dpeValue} kWh/m²/an
           </span>
         </div>
@@ -63,7 +63,7 @@ export function EnergyLabel({
                 <div className="relative flex-1">
                   <div
                     style={{ width: cfg.width, backgroundColor: cfg.color }}
-                    className={`flex h-6 items-center justify-between px-2.5 font-mono text-xs font-semibold ${
+                    className={`flex h-6 items-center justify-between px-2.5 font-num text-xs font-semibold ${
                       letter === "C" || letter === "D"
                         ? "text-[#16212B]"
                         : "text-white"
@@ -76,7 +76,7 @@ export function EnergyLabel({
                   </div>
                 </div>
                 {active && (
-                  <span className="bg-[#1B2A36] px-2 py-0.5 font-mono text-xs font-semibold text-[#FAF8F4]">
+                  <span className="bg-[#1B2A36] px-2 py-0.5 font-num text-xs font-semibold text-[#FAF8F4]">
                     {dpe}
                   </span>
                 )}
@@ -92,7 +92,7 @@ export function EnergyLabel({
           <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#1B2A36]">
             GES - Climat
           </span>
-          <span className="font-mono text-xs text-[#55626E]">
+          <span className="font-num text-xs text-[#55626E]">
             {gesValue} kg CO2/m²/an
           </span>
         </div>
@@ -105,7 +105,7 @@ export function EnergyLabel({
                 <div className="relative flex-1">
                   <div
                     style={{ width: cfg.width, backgroundColor: cfg.color }}
-                    className={`flex h-6 items-center justify-between px-2.5 font-mono text-xs font-semibold ${
+                    className={`flex h-6 items-center justify-between px-2.5 font-num text-xs font-semibold ${
                       letter === "A" || letter === "B"
                         ? "text-[#16212B]"
                         : "text-white"
@@ -118,7 +118,7 @@ export function EnergyLabel({
                   </div>
                 </div>
                 {active && (
-                  <span className="bg-[#1B2A36] px-2 py-0.5 font-mono text-xs font-semibold text-[#FAF8F4]">
+                  <span className="bg-[#1B2A36] px-2 py-0.5 font-num text-xs font-semibold text-[#FAF8F4]">
                     {ges}
                   </span>
                 )}

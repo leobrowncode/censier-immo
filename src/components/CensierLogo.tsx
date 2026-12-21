@@ -122,13 +122,13 @@ export function CensierLogo({
         className={`inline-flex flex-col items-center select-none ${textColor} ${className}`}
       >
         <FountainEmblem className="h-12 w-16 mb-1.5" />
-        <span className="font-serif text-[1.65rem] leading-none tracking-[0.14em] font-normal">
+        <span className="font-serif text-[1.5rem] leading-none tracking-[0.16em] font-normal">
           CENSIER
         </span>
         <div className="mt-1.5 flex items-center gap-2 w-full">
           <span className={`h-px flex-1 ${ruleColor}`} />
           <span
-            className={`font-serif text-[0.8rem] tracking-[0.16em] lowercase leading-none ${subColor}`}
+            className={`font-serif italic text-[0.76rem] tracking-[0.12em] lowercase leading-none ${subColor}`}
           >
             immobilier
           </span>
@@ -144,13 +144,13 @@ export function CensierLogo({
     >
       <FountainEmblem className="h-10 w-13 shrink-0" />
       <div className="flex flex-col">
-        <span className="font-serif text-[1.55rem] sm:text-[1.7rem] leading-none tracking-[0.12em] font-normal">
+        <span className="font-serif text-[1.42rem] sm:text-[1.55rem] leading-none tracking-[0.15em] font-normal">
           CENSIER
         </span>
         <div className="mt-1 flex items-center gap-2">
           <span className={`h-px w-4 ${ruleColor}`} />
           <span
-            className={`font-serif text-[0.78rem] tracking-[0.16em] lowercase leading-none ${subColor}`}
+            className={`font-serif italic text-[0.74rem] tracking-[0.12em] lowercase leading-none ${subColor}`}
           >
             immobilier
           </span>

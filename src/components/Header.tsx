@@ -53,7 +53,7 @@ export function Header() {
               >
                 <span>{item.label}</span>
                 {item.href === "/espace-agence" && newLeadsCount > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B8965A] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B8965A] px-1 font-num text-[10px] font-semibold text-[#14202A]">
                     {newLeadsCount}
                   </span>
                 )}
@@ -77,7 +77,7 @@ export function Header() {
               fill={favorites.length > 0 ? "#C9AA71" : "none"}
             />
             {favorites.length > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
+              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-num text-[10px] font-semibold text-[#14202A]">
                 {favorites.length}
               </span>
             )}
@@ -85,7 +85,7 @@ export function Header() {
 
           <a
             href={AGENCY.phoneHref}
-            className="inline-flex items-center gap-2 border border-[#FAF8F4]/25 px-3.5 py-2 font-mono text-xs tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C9AA71] hover:text-[#D6BC88]"
+            className="inline-flex items-center gap-2 border border-[#FAF8F4]/25 px-3.5 py-2 font-num text-xs tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C9AA71] hover:text-[#D6BC88]"
           >
             <Phone className="h-3.5 w-3.5 text-[#C9AA71]" />
             <span>{AGENCY.phone}</span>
@@ -104,7 +104,7 @@ export function Header() {
               fill={favorites.length > 0 ? "#C9AA71" : "none"}
             />
             {favorites.length > 0 && (
-              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-mono text-[10px] font-semibold text-[#14202A]">
+              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9AA71] px-1 font-num text-[10px] font-semibold text-[#14202A]">
                 {favorites.length}
               </span>
             )}
@@ -143,7 +143,7 @@ export function Header() {
                 >
                   <span>{item.label}</span>
                   {item.href === "/espace-agence" && newLeadsCount > 0 && (
-                    <span className="rounded-full bg-[#B8965A] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#14202A]">
+                    <span className="rounded-full bg-[#B8965A] px-2 py-0.5 font-num text-[10px] font-semibold text-[#14202A]">
                       {newLeadsCount}
                     </span>
                   )}
@@ -153,7 +153,7 @@ export function Header() {
           </nav>
           <a
             href={AGENCY.phoneHref}
-            className="mt-5 flex w-full items-center justify-center gap-2 border border-[#C9AA71]/50 py-2.5 font-mono text-xs tracking-wider text-[#FAF8F4]"
+            className="mt-5 flex w-full items-center justify-center gap-2 border border-[#C9AA71]/50 py-2.5 font-num text-xs tracking-wider text-[#FAF8F4]"
           >
             <Phone className="h-3.5 w-3.5 text-[#C9AA71]" />
             <span>{AGENCY.phone}</span>

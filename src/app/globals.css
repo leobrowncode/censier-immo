@@ -12,9 +12,9 @@
   --color-brass: #b8965a;
   --color-brass-light: #d1b684;
 
-  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-ibm-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-albert-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-albert-sans), system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -24,6 +24,8 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
   }
 
   body {
@@ -37,7 +39,16 @@
   h3,
   .font-editorial {
     font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums;
+    font-feature-settings: "lnum" 1;
   }
+}
+
+.font-num {
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
 }
 
 .hairline {

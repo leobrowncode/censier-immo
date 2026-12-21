@@ -350,7 +350,7 @@ function EspaceAgenceContent() {
           <div className="p-4 lg:p-6">
             <div className="hidden items-center justify-between border-b border-[#FAF8F4]/10 pb-4 lg:flex">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C9AA71]">
+                <p className="font-num text-[10px] uppercase tracking-[0.18em] text-[#C9AA71]">
                   Cockpit Agence
                 </p>
                 <p className="mt-1 font-serif text-xl text-[#FAF8F4]">
@@ -388,7 +388,7 @@ function EspaceAgenceContent() {
                     </span>
                     {item.badge !== undefined && (
                       <span
-                        className={`px-1.5 py-0.5 font-mono text-[10px] ${
+                        className={`px-1.5 py-0.5 font-num text-[10px] ${
                           item.id === "demandes"
                             ? "bg-[#C9AA71] font-semibold text-[#14202A]"
                             : "bg-[#FAF8F4]/10 text-[#FAF8F4]/80"
@@ -423,7 +423,7 @@ function EspaceAgenceContent() {
 
               <Link
                 href="/biens"
-                className="inline-flex w-full items-center justify-center gap-1.5 pt-2 font-mono text-[11px] text-[#D6BC88]/80 hover:text-[#D6BC88]"
+                className="inline-flex w-full items-center justify-center gap-1.5 pt-2 font-num text-[11px] text-[#D6BC88]/80 hover:text-[#D6BC88]"
               >
                 <span>Voir le site public</span>
                 <ExternalLink className="h-3 w-3" />
@@ -623,7 +623,7 @@ function EspaceAgenceContent() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder={transaction === "vente" ? "890000" : "2200"}
-                    className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-mono text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
+                    className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-num text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
                   />
                 </div>
 
@@ -642,7 +642,7 @@ function EspaceAgenceContent() {
                     value={surface}
                     onChange={(e) => setSurface(e.target.value)}
                     placeholder="72"
-                    className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-mono text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
+                    className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-3 font-num text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
                   />
                 </div>
 
@@ -660,7 +660,7 @@ function EspaceAgenceContent() {
                       min={1}
                       value={rooms}
                       onChange={(e) => setRooms(e.target.value)}
-                      className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-2.5 font-mono text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
+                      className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-2.5 font-num text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -674,7 +674,7 @@ function EspaceAgenceContent() {
                       id="a-dpe"
                       value={dpe}
                       onChange={(e) => setDpe(e.target.value as EnergyClass)}
-                      className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-2.5 font-mono text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
+                      className="h-10 w-full border border-[#FAF8F4]/18 bg-[#111B24] px-2.5 font-num text-sm text-[#FAF8F4] focus:border-[#C9AA71] focus:outline-none"
                     >
                       {(["A", "B", "C", "D", "E"] as EnergyClass[]).map((g) => (
                         <option key={g} value={g}>
@@ -820,13 +820,13 @@ function EspaceAgenceContent() {
               {/* Rangée Dernières annonces */}
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-[#D6BC88]">
+                  <h2 className="font-num text-xs uppercase tracking-[0.16em] text-[#D6BC88]">
                     Dernières annonces
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab("listings")}
-                    className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FAF8F4]/65 hover:text-[#D6BC88]"
+                    className="font-num text-[11px] uppercase tracking-[0.12em] text-[#FAF8F4]/65 hover:text-[#D6BC88]"
                   >
                     Tout voir ({properties.length})
                   </button>
@@ -845,29 +845,29 @@ function EspaceAgenceContent() {
                           alt={item.title}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <span className="absolute right-2 top-2 bg-[#111B24]/85 px-2 py-0.5 font-mono text-[10px] text-[#FAF8F4]">
+                        <span className="absolute right-2 top-2 bg-[#111B24]/85 px-2 py-0.5 font-num text-[10px] text-[#FAF8F4]">
                           {item.surface} m²
                         </span>
-                        <span className="absolute left-2 top-2 bg-[#C9AA71] px-2 py-0.5 font-mono text-[10px] font-medium uppercase text-[#14202A]">
+                        <span className="absolute left-2 top-2 bg-[#C9AA71] px-2 py-0.5 font-num text-[10px] font-medium uppercase text-[#14202A]">
                           {getStatusLabel(item.status)}
                         </span>
                       </div>
                       <div className="p-3.5">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#D6BC88]">
+                        <p className="font-num text-[10px] uppercase tracking-wider text-[#D6BC88]">
                           {item.quarter}
                         </p>
                         <p className="mt-1 line-clamp-1 font-serif text-lg text-[#FAF8F4]">
                           {item.title}
                         </p>
                         <div className="mt-2.5 flex items-baseline justify-between border-t border-[#FAF8F4]/10 pt-2">
-                          <span className="font-mono text-sm font-semibold text-[#FAF8F4]">
+                          <span className="font-num text-sm font-semibold text-[#FAF8F4]">
                             {formatPrice(
                               item.price,
                               item.transaction,
                               item.chargesIncluded
                             )}
                           </span>
-                          <span className="font-mono text-[10px] text-[#FAF8F4]/60">
+                          <span className="font-num text-[10px] text-[#FAF8F4]/60">
                             {formatPricePerSqm(item.price, item.surface)}
                           </span>
                         </div>
@@ -880,31 +880,31 @@ function EspaceAgenceContent() {
               {/* 4 KPI analytiques */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div className="border border-[#FAF8F4]/12 bg-[#182632] p-5">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FAF8F4]/60">
+                  <p className="font-num text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F4]/60">
                     Annonces actives
                   </p>
-                  <p className="mt-2 font-serif text-4xl text-[#FAF8F4]">
+                  <p className="mt-3 font-num text-[2.1rem] font-medium leading-none tracking-[-0.015em] text-[#FAF8F4]">
                     {metrics.activeCount}
-                    <span className="ml-1.5 font-mono text-xs text-[#FAF8F4]/45">
+                    <span className="ml-1.5 text-sm font-normal tracking-normal text-[#FAF8F4]/45">
                       / {metrics.total}
                     </span>
                   </p>
                 </div>
 
                 <div className="border border-[#FAF8F4]/12 bg-[#182632] p-5">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FAF8F4]/60">
+                  <p className="font-num text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F4]/60">
                     Volume en vente
                   </p>
-                  <p className="mt-2 font-serif text-4xl text-[#D6BC88]">
+                  <p className="mt-3 font-num text-[2.1rem] font-medium leading-none tracking-[-0.015em] text-[#D6BC88]">
                     {formatCompactPrice(metrics.portfolioVolume, "vente")}
                   </p>
                 </div>
 
                 <div className="border border-[#FAF8F4]/12 bg-[#182632] p-5">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FAF8F4]/60">
+                  <p className="font-num text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F4]/60">
                     Prix médian / m²
                   </p>
-                  <p className="mt-2 font-serif text-4xl text-[#FAF8F4]">
+                  <p className="mt-3 font-num text-[2.1rem] font-medium leading-none tracking-[-0.015em] text-[#FAF8F4]">
                     {new Intl.NumberFormat("fr-FR").format(metrics.medianSqm)} €
                   </p>
                 </div>
@@ -914,13 +914,13 @@ function EspaceAgenceContent() {
                   onClick={() => setActiveTab("demandes")}
                   className="border border-[#C9AA71]/35 bg-[#182632] p-5 text-left transition-colors hover:border-[#C9AA71]"
                 >
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D6BC88]">
+                  <p className="font-num text-[11px] font-medium uppercase tracking-[0.14em] text-[#D6BC88]">
                     Demandes entrantes
                   </p>
-                  <p className="mt-2 font-serif text-4xl text-[#FAF8F4]">
-                    {metrics.totalLeads}
+                  <p className="mt-3 flex items-center gap-2 font-num text-[2.1rem] font-medium leading-none tracking-[-0.015em] text-[#FAF8F4]">
+                    <span>{metrics.totalLeads}</span>
                     {metrics.newLeads > 0 && (
-                      <span className="ml-2 bg-[#C9AA71] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#14202A]">
+                      <span className="bg-[#C9AA71] px-1.5 py-0.5 font-num text-[10px] font-semibold uppercase tracking-[0.06em] text-[#14202A]">
                         +{metrics.newLeads} nouv.
                       </span>
                     )}
@@ -933,10 +933,10 @@ function EspaceAgenceContent() {
                 {/* Courbe d'activité 14 jours */}
                 <div className="border border-[#FAF8F4]/12 bg-[#182632] p-5 lg:col-span-7">
                   <div className="mb-4 flex items-center justify-between">
-                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#D6BC88]">
+                    <span className="font-num text-xs uppercase tracking-[0.14em] text-[#D6BC88]">
                       Consultations & demandes - 14 jours
                     </span>
-                    <span className="font-mono text-xs text-emerald-300">
+                    <span className="font-num text-xs text-emerald-300">
                       +18 %
                     </span>
                   </div>
@@ -1013,7 +1013,7 @@ function EspaceAgenceContent() {
                             fontSize="9"
                             fill="#FAF8F4"
                             fillOpacity="0.48"
-                            fontFamily="monospace"
+                            fontFamily="var(--font-sans)"
                           >
                             {p.label}
                           </text>
@@ -1026,10 +1026,10 @@ function EspaceAgenceContent() {
                 {/* Répartition live par quartier */}
                 <div className="border border-[#FAF8F4]/12 bg-[#182632] p-5 lg:col-span-5">
                   <div className="mb-4 flex items-center justify-between">
-                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#D6BC88]">
+                    <span className="font-num text-xs uppercase tracking-[0.14em] text-[#D6BC88]">
                       Parc par quartier - Paris 5e
                     </span>
-                    <span className="font-mono text-[11px] text-[#FAF8F4]/55">
+                    <span className="font-num text-[11px] text-[#FAF8F4]/55">
                       {properties.length} biens
                     </span>
                   </div>
@@ -1048,7 +1048,7 @@ function EspaceAgenceContent() {
                             <span className="text-[#FAF8F4]/85">
                               {row.name}
                             </span>
-                            <span className="font-mono text-[#D6BC88]">
+                            <span className="font-num text-[#D6BC88]">
                               {row.count}
                             </span>
                           </div>
@@ -1167,7 +1167,7 @@ function EspaceAgenceContent() {
                                 className="h-12 w-16 shrink-0 border border-[#FAF8F4]/15 object-cover"
                               />
                               <div className="min-w-0">
-                                <p className="font-mono text-[10px] text-[#D6BC88]">
+                                <p className="font-num text-[10px] text-[#D6BC88]">
                                   {item.reference} -{" "}
                                   {item.transaction === "vente"
                                     ? "Vente"
@@ -1204,7 +1204,7 @@ function EspaceAgenceContent() {
                                     }
                                   }}
                                   autoFocus
-                                  className="h-8 w-28 border border-[#C9AA71] bg-[#111B24] px-2 font-mono text-xs text-[#FAF8F4] focus:outline-none"
+                                  className="h-8 w-28 border border-[#C9AA71] bg-[#111B24] px-2 font-num text-xs text-[#FAF8F4] focus:outline-none"
                                 />
                                 <button
                                   type="button"
@@ -1229,7 +1229,7 @@ function EspaceAgenceContent() {
                                 onClick={() =>
                                   startEditPrice(item.id, item.price)
                                 }
-                                className="group inline-flex items-center gap-2 font-mono text-xs text-[#FAF8F4] hover:text-[#D6BC88]"
+                                className="group inline-flex items-center gap-2 font-num text-xs text-[#FAF8F4] hover:text-[#D6BC88]"
                               >
                                 <span>
                                   {formatPrice(
@@ -1310,19 +1310,19 @@ function EspaceAgenceContent() {
                           alt={item.title}
                           className="h-full w-full object-cover"
                         />
-                        <span className="absolute left-2.5 top-2.5 bg-[#111B24]/85 px-2 py-0.5 font-mono text-[10px] text-[#D6BC88]">
+                        <span className="absolute left-2.5 top-2.5 bg-[#111B24]/85 px-2 py-0.5 font-num text-[10px] text-[#D6BC88]">
                           {item.reference}
                         </span>
                       </div>
                       <div className="flex flex-1 flex-col justify-between p-4">
                         <div>
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#FAF8F4]/55">
+                          <p className="font-num text-[10px] uppercase tracking-wider text-[#FAF8F4]/55">
                             {item.quarter} - {item.surface} m² - {item.rooms} p.
                           </p>
                           <h3 className="mt-1 font-serif text-lg text-[#FAF8F4]">
                             {item.title}
                           </h3>
-                          <p className="mt-2 font-mono text-sm font-semibold text-[#D6BC88]">
+                          <p className="mt-2 font-num text-sm font-semibold text-[#D6BC88]">
                             {formatPrice(
                               item.price,
                               item.transaction,
@@ -1355,7 +1355,7 @@ function EspaceAgenceContent() {
 
                           <Link
                             href={`/biens/${item.slug}`}
-                            className="font-mono text-[11px] uppercase tracking-wider text-[#D6BC88] hover:underline"
+                            className="font-num text-[11px] uppercase tracking-wider text-[#D6BC88] hover:underline"
                           >
                             Fiche
                           </Link>
@@ -1390,21 +1390,21 @@ function EspaceAgenceContent() {
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-[#D6BC88]">
+                    <p className="mt-3 font-num text-[11px] uppercase tracking-wider text-[#D6BC88]">
                       {activeMapProperty.reference} -{" "}
                       {activeMapProperty.quarter}
                     </p>
                     <h2 className="mt-1 font-serif text-2xl text-[#FAF8F4]">
                       {activeMapProperty.title}
                     </h2>
-                    <p className="mt-2 font-mono text-lg font-semibold text-[#FAF8F4]">
+                    <p className="mt-2 font-num text-lg font-semibold text-[#FAF8F4]">
                       {formatPrice(
                         activeMapProperty.price,
                         activeMapProperty.transaction,
                         activeMapProperty.chargesIncluded
                       )}
                     </p>
-                    <p className="mt-1 font-mono text-xs text-[#FAF8F4]/55">
+                    <p className="mt-1 font-num text-xs text-[#FAF8F4]/55">
                       {activeMapProperty.surface} m² - {activeMapProperty.rooms}{" "}
                       p. - {activeMapProperty.floor} - DPE{" "}
                       {activeMapProperty.dpe}
@@ -1491,11 +1491,11 @@ function EspaceAgenceContent() {
                   >
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="border border-[#FAF8F4]/20 bg-[#111B24] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#D6BC88]">
+                        <span className="border border-[#FAF8F4]/20 bg-[#111B24] px-2 py-0.5 font-num text-[10px] uppercase tracking-wider text-[#D6BC88]">
                           {LEAD_KIND_LABEL[lead.kind]}
                         </span>
                         <span
-                          className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                          className={`border px-2 py-0.5 font-num text-[10px] uppercase tracking-wider ${
                             LEAD_STATUS_STYLE[lead.status]
                           }`}
                         >
@@ -1506,7 +1506,7 @@ function EspaceAgenceContent() {
                               : "Planifié"}
                         </span>
                         {lead.propertyRef && (
-                          <span className="font-mono text-xs text-[#FAF8F4]/65">
+                          <span className="font-num text-xs text-[#FAF8F4]/65">
                             Réf. {lead.propertyRef}
                           </span>
                         )}
@@ -1527,7 +1527,7 @@ function EspaceAgenceContent() {
                         </p>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs text-[#FAF8F4]/68">
+                      <div className="flex flex-wrap items-center gap-4 pt-1 font-num text-xs text-[#FAF8F4]/68">
                         <span className="inline-flex items-center gap-1.5">
                           <Phone className="h-3 w-3 text-[#C9AA71]" />
                           {lead.phone}

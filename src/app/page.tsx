@@ -122,7 +122,7 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#C9AA71]/50 pb-2 font-mono text-xs uppercase tracking-[0.16em] text-[#D6BC88]">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#C9AA71]/50 pb-2 font-num text-xs uppercase tracking-[0.16em] text-[#D6BC88]">
               <span>{AGENCY.fullAddress}</span>
               <span className="h-1 w-1 rounded-full bg-[#C9AA71]" />
               <span>Depuis {AGENCY.foundedYear}</span>
@@ -167,7 +167,7 @@ export default function HomePage() {
 
               <Link
                 href="/biens?vue=carte"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
+                className="inline-flex items-center gap-1.5 font-num text-[11px] uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
               >
                 <Map className="h-3.5 w-3.5 text-[#B8965A]" />
                 <span>Vue carte</span>
@@ -235,7 +235,7 @@ export default function HomePage() {
                   }
                   value={maxBudget}
                   onChange={(e) => setMaxBudget(e.target.value)}
-                  className="h-11 w-full border border-[#1B2A36]/18 bg-white px-3 font-mono text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
+                  className="h-11 w-full border border-[#1B2A36]/18 bg-white px-3 font-num text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
                 />
               </div>
 
@@ -350,7 +350,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/biens?vue=carte"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
+              className="inline-flex items-center gap-2 font-num text-xs uppercase tracking-[0.12em] text-[#1B2A36] hover:text-[#B8965A]"
             >
               <span>Carte interactive</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -376,7 +376,7 @@ export default function HomePage() {
                     {area.quarter}
                   </p>
                   <p className="mt-0.5 text-xs text-[#55626E]">{area.metro}</p>
-                  <div className="mt-2 flex items-center gap-3 font-mono text-[11px] text-[#1B2A36]">
+                  <div className="mt-2 flex items-center gap-3 font-num text-[11px] text-[#1B2A36]">
                     <span>
                       {area.count} {area.count > 1 ? "biens" : "bien"}
                     </span>
@@ -412,7 +412,7 @@ export default function HomePage() {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs tracking-[0.18em] text-[#C9AA71]">
+                    <span className="font-num text-xs tracking-[0.18em] text-[#C9AA71]">
                       0{idx + 1}
                     </span>
                     {idx === 0 ? (
@@ -471,7 +471,7 @@ export default function HomePage() {
                     alt="Devanture Censier Immobilier au 2 rue de Bazeilles, Paris 5e"
                     className="aspect-[4/3] w-full object-cover"
                   />
-                  <div className="mt-2 flex items-center justify-between px-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D6BC88]">
+                  <div className="mt-2 flex items-center justify-between px-1 font-num text-[10px] uppercase tracking-[0.14em] text-[#D6BC88]">
                     <span>2 rue de Bazeilles</span>
                     <span>75005</span>
                   </div>
@@ -488,19 +488,19 @@ export default function HomePage() {
               <div className="mt-6 grid grid-cols-3 border border-[#1B2A36]/13 bg-[#F3EFE6]">
                 <div className="border-r border-[#1B2A36]/13 p-4">
                   <p className="font-serif text-3xl text-[#1B2A36]">1994</p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#55626E]">
+                  <p className="mt-1 font-num text-[11px] uppercase tracking-wider text-[#55626E]">
                     Fondation
                   </p>
                 </div>
                 <div className="border-r border-[#1B2A36]/13 p-4">
                   <p className="font-serif text-3xl text-[#1B2A36]">30+</p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#55626E]">
+                  <p className="mt-1 font-num text-[11px] uppercase tracking-wider text-[#55626E]">
                     Ans Paris 5e
                   </p>
                 </div>
                 <div className="p-4">
                   <p className="font-serif text-3xl text-[#1B2A36]">L7</p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#55626E]">
+                  <p className="mt-1 font-num text-[11px] uppercase tracking-wider text-[#55626E]">
                     Censier-Daub.
                   </p>
                 </div>
@@ -508,7 +508,7 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6 lg:pl-6">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#B8965A]">
+              <p className="font-num text-xs uppercase tracking-[0.18em] text-[#B8965A]">
                 Mouffetard - Censier-Daubenton - Jardin des Plantes
               </p>
 

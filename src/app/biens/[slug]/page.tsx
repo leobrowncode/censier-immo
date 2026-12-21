@@ -148,7 +148,7 @@ export default function PropertyDetailPage() {
                 {getStatusLabel(property.status)}
               </span>
             )}
-            <span className="font-mono text-xs text-[#55626E]">
+            <span className="font-num text-xs text-[#55626E]">
               Réf. {property.reference}
             </span>
           </div>
@@ -171,7 +171,7 @@ export default function PropertyDetailPage() {
 
         <div className="lg:text-right">
           <p
-            className={`font-serif text-3xl font-semibold sm:text-4xl ${
+            className={`font-num text-3xl font-semibold tracking-[-0.01em] sm:text-[2.15rem] ${
               isClosed ? "text-[#55626E] line-through" : "text-[#1B2A36]"
             }`}
           >
@@ -182,12 +182,12 @@ export default function PropertyDetailPage() {
             )}
           </p>
           {property.transaction === "vente" && (
-            <p className="mt-1 font-mono text-xs text-[#55626E]">
+            <p className="mt-1 font-num text-xs text-[#55626E]">
               {formatPricePerSqm(property.price, property.surface)}
             </p>
           )}
           {property.transaction === "location" && property.monthlyCharges && (
-            <p className="mt-1 font-mono text-xs text-[#55626E]">
+            <p className="mt-1 font-num text-xs text-[#55626E]">
               Charges : {property.monthlyCharges} € / mois
             </p>
           )}
@@ -224,7 +224,7 @@ export default function PropertyDetailPage() {
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
-                <span className="absolute bottom-3 right-3 bg-[#14202A]/80 px-2.5 py-1 font-mono text-xs text-[#FAF8F4]">
+                <span className="absolute bottom-3 right-3 bg-[#14202A]/80 px-2.5 py-1 font-num text-xs text-[#FAF8F4]">
                   {safeIndex + 1} / {images.length}
                 </span>
               </>
@@ -261,7 +261,7 @@ export default function PropertyDetailPage() {
               <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
                 Surface
               </p>
-              <p className="mt-1 font-mono text-lg font-medium text-[#1B2A36]">
+              <p className="mt-1 font-num text-lg font-medium text-[#1B2A36]">
                 {property.surface} m²
               </p>
             </div>
@@ -269,7 +269,7 @@ export default function PropertyDetailPage() {
               <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
                 Pièces
               </p>
-              <p className="mt-1 font-mono text-lg font-medium text-[#1B2A36]">
+              <p className="mt-1 font-num text-lg font-medium text-[#1B2A36]">
                 {property.rooms}
               </p>
             </div>
@@ -345,7 +345,7 @@ export default function PropertyDetailPage() {
               <h2 className="font-serif text-2xl font-normal text-[#16212B]">
                 Localisation - Paris 5e
               </h2>
-              <span className="font-mono text-xs text-[#55626E]">
+              <span className="font-num text-xs text-[#55626E]">
                 {property.metro}
               </span>
             </div>
@@ -378,7 +378,7 @@ export default function PropertyDetailPage() {
                   <Check className="h-4 w-4 text-[#B8965A]" />
                   <span>Demande enregistrée</span>
                 </div>
-                <p className="mt-2 font-mono text-xs text-[#55626E]">
+                <p className="mt-2 font-num text-xs text-[#55626E]">
                   Réf. {property.reference} - {slot}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -431,7 +431,7 @@ export default function PropertyDetailPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="06 12 34 56 78"
-                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-mono text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
                   />
                 </div>
 
@@ -501,7 +501,7 @@ export default function PropertyDetailPage() {
             <div className="mt-6 border-t border-[#1B2A36]/12 pt-5">
               <a
                 href={AGENCY.phoneHref}
-                className="flex w-full items-center justify-center gap-2 border border-[#1B2A36]/25 py-3 font-mono text-xs tracking-wider text-[#1B2A36] transition-colors hover:border-[#1B2A36]"
+                className="flex w-full items-center justify-center gap-2 border border-[#1B2A36]/25 py-3 font-num text-xs tracking-wider text-[#1B2A36] transition-colors hover:border-[#1B2A36]"
               >
                 <Phone className="h-3.5 w-3.5 text-[#B8965A]" />
                 <span>{AGENCY.phone}</span>
