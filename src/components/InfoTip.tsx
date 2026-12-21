@@ -18,8 +18,8 @@ export function InfoTip({
 
   const iconClass =
     tone === "light"
-      ? "text-[#FAF8F4]/70 hover:text-[#FAF8F4] border-[#FAF8F4]/30"
-      : "text-[#55626E] hover:text-[#1B2A36] border-[#1B2A36]/25";
+      ? "bg-white/10 text-craie/70 hover:bg-white/20 hover:text-craie"
+      : "bg-ardoise/6 text-muted hover:bg-ardoise/12 hover:text-ink";
 
   const alignClass =
     align === "left"
@@ -40,14 +40,14 @@ export function InfoTip({
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((v) => !v)}
         aria-label={text}
-        className={`inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${iconClass}`}
+        className={`inline-flex h-5 w-5 items-center justify-center rounded-full transition-colors ${iconClass}`}
       >
-        <Info className="h-2.5 w-2.5" strokeWidth={2.2} />
+        <Info className="h-3 w-3" strokeWidth={2} />
       </button>
       {open && (
         <span
           role="tooltip"
-          className={`pointer-events-none absolute bottom-full z-50 mb-2 w-64 rounded-sm border border-[#FAF8F4]/15 bg-[#14202A] px-3 py-2 text-left font-sans text-xs font-normal leading-relaxed text-[#FAF8F4] shadow-lg ${alignClass}`}
+          className={`pointer-events-none absolute bottom-full z-50 mb-2.5 w-64 animate-fade-up rounded-2xl bg-night px-4 py-3 text-left font-sans text-[13px] font-normal leading-relaxed tracking-normal text-craie/90 shadow-float [animation-duration:0.35s] ${alignClass}`}
         >
           {text}
         </span>

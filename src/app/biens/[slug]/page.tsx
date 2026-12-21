@@ -1,81 +1,96 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Check,
   ChevronLeft,
   ChevronRight,
+  Expand,
+  Footprints,
   Heart,
   MapPin,
+  Navigation,
   Phone,
   Scale,
   TrainFront,
+  X,
 } from "lucide-react";
 import { useProperties } from "@/context/PropertiesContext";
-import {
-  formatPrice,
-  formatPricePerSqm,
-  getStatusLabel,
-} from "@/data/properties";
+import { formatPrice, formatPricePerSqm, getStatusLabel } from "@/data/properties";
+import { calculateMortgage, formatEuros } from "@/lib/finance";
 import { AGENCY } from "@/lib/agency";
+import {
+  AGENCY_GEO,
+  getPropertyGeo,
+  googleDirectionsLink,
+  googleMapsLink,
+  walkingMinutes,
+} from "@/lib/geo";
 import { EnergyLabel } from "@/components/EnergyLabel";
-import { Paris5Map } from "@/components/Paris5Map";
 import { FinancingSimulator } from "@/components/FinancingSimulator";
-import { InfoTip } from "@/components/InfoTip";
+import { PropertiesGoogleMap } from "@/components/PropertiesGoogleMap";
+
+const SLOTS = ["En semaine, 10h – 14h", "En semaine, 14h – 19h", "Être rappelé rapidement"];
 
 export default function PropertyDetailPage() {
   const params = useParams<{ slug: string }>();
-  const {
-    getBySlug,
-    favorites,
-    toggleFavorite,
-    compareIds,
-    toggleCompare,
-    addLead,
-  } = useProperties();
+  const { getBySlug, favorites, toggleFavorite, compareIds, toggleCompare, addLead } =
+    useProperties();
   const property = getBySlug(params.slug);
 
-  const [activeImage, setActiveImage] = useState(0);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [slot, setSlot] = useState("En semaine (10h - 14h)");
+  const [slot, setSlot] = useState(SLOTS[0]);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const imageCount = property?.images.length ?? 0;
+
+  useEffect(() => {
+    if (lightbox === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+      if (e.key === "ArrowRight") setLightbox((i) => (i === null ? i : (i + 1) % imageCount));
+      if (e.key === "ArrowLeft")
+        setLightbox((i) => (i === null ? i : (i - 1 + imageCount) % imageCount));
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightbox, imageCount]);
+
   if (!property) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-serif text-4xl text-[#16212B]">
-          Bien introuvable
+      <div className="mx-auto max-w-3xl px-4 py-32 text-center sm:px-6">
+        <h1 className="font-display text-5xl font-light tracking-tight">
+          Ce bien n&apos;est <span className="accent">plus en ligne.</span>
         </h1>
-        <Link
-          href="/biens"
-          className="mt-8 inline-flex items-center gap-2 bg-[#1B2A36] px-6 py-3 text-xs uppercase tracking-[0.14em] text-[#FAF8F4]"
-        >
+        <Link href="/biens" className="btn btn-primary mt-10">
           <ArrowLeft className="h-4 w-4" />
-          <span>Retour au catalogue</span>
+          Retour au catalogue
         </Link>
       </div>
     );
   }
 
-  const images = property.images.length > 0 ? property.images : [];
-  const safeIndex = activeImage < images.length ? activeImage : 0;
+  const images = property.images;
   const isClosed = property.status === "vendu" || property.status === "loue";
   const isFav = favorites.includes(property.id);
   const isComparing = compareIds.includes(property.id);
-
-  function prevImg() {
-    setActiveImage((i) => (i === 0 ? images.length - 1 : i - 1));
-  }
-
-  function nextImg() {
-    setActiveImage((i) => (i === images.length - 1 ? 0 : i + 1));
-  }
+  const geo = getPropertyGeo(property);
+  const minutes = walkingMinutes(AGENCY_GEO, geo);
+  const monthly =
+    property.transaction === "vente" ? calculateMortgage(property.price).monthlyPayment : null;
+  const [shortTitle, titleSuffix] = property.title.split(" - ");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -93,317 +108,308 @@ export default function PropertyDetailPage() {
     setSubmitted(true);
   }
 
+  const facts = [
+    { label: "Surface", value: `${property.surface} m²` },
+    {
+      label: property.category === "commercial" ? "Niveaux" : "Pièces",
+      value: property.category === "commercial" ? property.floor : String(property.rooms),
+    },
+    ...(property.bedrooms ? [{ label: "Chambres", value: String(property.bedrooms) }] : []),
+    ...(property.category !== "commercial" ? [{ label: "Étage", value: property.floor }] : []),
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1400px] px-4 pb-24 pt-8 sm:px-8 lg:px-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/biens"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#55626E] transition-colors hover:text-[#1B2A36]"
+          className="inline-flex items-center gap-2 rounded-full py-2 pr-3 text-sm text-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Catalogue des biens</span>
+          <ArrowLeft className="h-4 w-4" />
+          Tous les biens
         </Link>
-
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => toggleCompare(property.id)}
-            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs uppercase tracking-[0.1em] transition-colors ${
-              isComparing
-                ? "border-[#B8965A] bg-[#B8965A] text-[#14202A]"
-                : "border-[#1B2A36]/20 bg-white text-[#1B2A36] hover:border-[#1B2A36]"
-            }`}
+            className={`btn btn-sm ${isComparing ? "btn-laiton" : "btn-light ring-1 ring-ink/8"}`}
           >
-            <Scale className="h-3.5 w-3.5" />
-            <span>{isComparing ? "Dans le comparateur" : "Comparer"}</span>
+            <Scale className="h-4 w-4" />
+            {isComparing ? "Comparé" : "Comparer"}
           </button>
-
           <button
             type="button"
             onClick={() => toggleFavorite(property.id)}
-            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs uppercase tracking-[0.1em] transition-colors ${
-              isFav
-                ? "border-[#B8965A] bg-[#1B2A36] text-[#D6BC88]"
-                : "border-[#1B2A36]/20 bg-white text-[#1B2A36] hover:border-[#1B2A36]"
-            }`}
+            className={`btn btn-sm ${isFav ? "btn-primary" : "btn-light ring-1 ring-ink/8"}`}
           >
-            <Heart
-              className="h-3.5 w-3.5"
-              fill={isFav ? "currentColor" : "none"}
-            />
-            <span>{isFav ? "Sauvegardé" : "Sauvegarder"}</span>
+            <Heart className="h-4 w-4" fill={isFav ? "currentColor" : "none"} />
+            {isFav ? "Sauvegardé" : "Sauvegarder"}
           </button>
         </div>
       </div>
 
-      {/* En-tête fiche */}
-      <div className="mt-6 flex flex-col justify-between gap-6 border-b border-[#1B2A36]/13 pb-6 lg:flex-row lg:items-end">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-[#1B2A36] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#FAF8F4]">
-              {property.transaction === "vente" ? "Vente" : "Location"}
+      {/* Galerie bento */}
+      <div className="relative mt-5 grid h-[360px] grid-cols-4 grid-rows-2 gap-2 sm:h-[480px] lg:h-[600px]">
+        {images.slice(0, 4).map((src, idx) => {
+          const layout =
+            idx === 0
+              ? "col-span-4 row-span-2 sm:col-span-2"
+              : images.length === 2
+                ? "hidden sm:block col-span-2 row-span-2"
+                : images.length === 3
+                  ? "hidden sm:block col-span-2"
+                  : idx === 3
+                    ? "hidden sm:block col-span-2"
+                    : "hidden sm:block col-span-1";
+          return (
+            <button
+              key={`${src}-${idx}`}
+              type="button"
+              onClick={() => setLightbox(idx)}
+              aria-label={`Agrandir la photo ${idx + 1}`}
+              className={`group relative overflow-hidden bg-sable ${layout} ${
+                idx === 0
+                  ? "rounded-[1.75rem] sm:rounded-l-4xl sm:rounded-r-xl"
+                  : "rounded-xl"
+              } ${idx === 2 && images.length >= 4 ? "sm:rounded-tr-4xl" : ""} ${
+                idx === 1 && images.length === 2 ? "sm:rounded-r-4xl" : ""
+              } ${idx === 1 && images.length === 3 ? "sm:rounded-tr-4xl" : ""} ${
+                idx === 2 && images.length === 3 ? "sm:rounded-br-4xl" : ""
+              } ${idx === 3 ? "sm:rounded-br-4xl" : ""}`}
+            >
+              <img
+                src={src}
+                alt={`${property.title} – photo ${idx + 1}`}
+                className={`h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105 ${
+                  isClosed ? "grayscale-[30%]" : ""
+                }`}
+              />
+              <span className="absolute inset-0 bg-night/0 transition-colors group-hover:bg-night/10" />
+            </button>
+          );
+        })}
+        <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-1.5">
+          <span className="glass rounded-full px-3 py-1 text-xs font-medium">
+            {property.transaction === "vente" ? "À vendre" : "À louer"}
+          </span>
+          {property.status !== "disponible" && (
+            <span className="rounded-full bg-laiton px-3 py-1 text-xs font-medium text-night">
+              {getStatusLabel(property.status)}
             </span>
-            {property.status !== "disponible" && (
-              <span className="bg-[#B8965A] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#14202A]">
-                {getStatusLabel(property.status)}
-              </span>
+          )}
+        </div>
+        {images.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setLightbox(0)}
+            className="btn btn-light btn-sm absolute bottom-4 right-4 shadow-float"
+          >
+            <Expand className="h-4 w-4" />
+            {images.length} photos
+          </button>
+        )}
+      </div>
+
+      {/* Titre */}
+      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <p className="text-sm text-muted tabular-nums">
+            {property.propertyType} · Réf. {property.reference}
+          </p>
+          <h1 className="mt-3 font-display text-5xl font-light leading-[0.98] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
+            {shortTitle}
+            {titleSuffix && (
+              <>
+                <br />
+                <span className="accent text-[0.82em]">{titleSuffix}</span>
+              </>
             )}
-            <span className="font-num text-xs text-[#55626E]">
-              Réf. {property.reference}
-            </span>
-          </div>
-
-          <h1 className="mt-3 font-serif text-3xl font-normal tracking-tight text-[#16212B] sm:text-5xl">
-            {property.title}
           </h1>
-
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-[#55626E]">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-[#B8965A]" />
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink/6">
+              <MapPin className="h-4 w-4 text-laiton" />
               {property.streetHint}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <TrainFront className="h-4 w-4 text-[#B8965A]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink/6">
+              <TrainFront className="h-4 w-4 text-laiton" />
               {property.metro}
             </span>
           </div>
         </div>
-
-        <div className="lg:text-right">
+        <div className="lg:col-span-4 lg:text-right">
           <p
-            className={`font-num text-3xl font-semibold tracking-[-0.01em] sm:text-[2.15rem] ${
-              isClosed ? "text-[#55626E] line-through" : "text-[#1B2A36]"
+            className={`font-display text-4xl tracking-tight tabular-nums sm:text-5xl ${
+              isClosed ? "text-muted line-through decoration-1" : ""
             }`}
           >
-            {formatPrice(
-              property.price,
-              property.transaction,
-              property.chargesIncluded
-            )}
+            {formatPrice(property.price, property.transaction, property.chargesIncluded)}
           </p>
-          {property.transaction === "vente" && (
-            <p className="mt-1 font-num text-xs text-[#55626E]">
-              {formatPricePerSqm(property.price, property.surface)}
-            </p>
-          )}
-          {property.transaction === "location" && property.monthlyCharges && (
-            <p className="mt-1 font-num text-xs text-[#55626E]">
-              Charges : {property.monthlyCharges} € / mois
-            </p>
-          )}
+          <p className="mt-2 text-sm text-muted tabular-nums">
+            {property.transaction === "vente"
+              ? `${formatPricePerSqm(property.price, property.surface)}${
+                  monthly ? ` · ≈ ${formatEuros(monthly)} / mois` : ""
+                }`
+              : property.monthlyCharges
+                ? `dont ${property.monthlyCharges} € de charges / mois`
+                : "Honoraires selon barème en agence"}
+          </p>
         </div>
       </div>
 
-      {/* Galerie photo interactive */}
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#1B2A36]/13 bg-[#1B2A36]/5">
-            {images[safeIndex] && (
-              <img
-                src={images[safeIndex]}
-                alt={`${property.title} - vue ${safeIndex + 1}`}
-                className="h-full w-full object-cover"
-              />
-            )}
-
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={prevImg}
-                  aria-label="Photo précédente"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 border border-[#FAF8F4]/30 bg-[#14202A]/75 p-2.5 text-[#FAF8F4] transition-colors hover:bg-[#14202A]"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextImg}
-                  aria-label="Photo suivante"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 border border-[#FAF8F4]/30 bg-[#14202A]/75 p-2.5 text-[#FAF8F4] transition-colors hover:bg-[#14202A]"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <span className="absolute bottom-3 right-3 bg-[#14202A]/80 px-2.5 py-1 font-num text-xs text-[#FAF8F4]">
-                  {safeIndex + 1} / {images.length}
-                </span>
-              </>
-            )}
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-14 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {facts.map((f) => (
+              <div key={f.label} className="rounded-3xl bg-craie p-5 ring-1 ring-ink/5">
+                <p className="text-sm text-muted">{f.label}</p>
+                <p className="mt-1.5 font-display text-2xl leading-tight tracking-tight">
+                  {f.value}
+                </p>
+              </div>
+            ))}
           </div>
 
-          {images.length > 1 && (
-            <div className="mt-3 grid grid-cols-4 gap-3">
-              {images.map((src, idx) => (
-                <button
-                  key={`${src}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveImage(idx)}
-                  aria-label={`Afficher photo ${idx + 1}`}
-                  className={`aspect-[4/3] overflow-hidden border transition-all ${
-                    safeIndex === idx
-                      ? "border-[#1B2A36] ring-1 ring-[#1B2A36]"
-                      : "border-[#1B2A36]/15 opacity-70 hover:opacity-100"
-                  }`}
-                >
-                  <img
-                    src={src}
-                    alt={`Miniature ${idx + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Caractéristiques clés */}
-          <div className="mt-10 grid grid-cols-2 border border-[#1B2A36]/13 bg-white sm:grid-cols-4">
-            <div className="border-b border-r border-[#1B2A36]/13 p-4 sm:border-b-0">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
-                Surface
-              </p>
-              <p className="mt-1 font-num text-lg font-medium text-[#1B2A36]">
-                {property.surface} m²
-              </p>
-            </div>
-            <div className="border-b border-[#1B2A36]/13 p-4 sm:border-b-0 sm:border-r">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
-                Pièces
-              </p>
-              <p className="mt-1 font-num text-lg font-medium text-[#1B2A36]">
-                {property.rooms}
-              </p>
-            </div>
-            <div className="border-r border-[#1B2A36]/13 p-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
-                Étage
-              </p>
-              <p className="mt-1 text-sm font-medium text-[#1B2A36]">
-                {property.floor}
-              </p>
-            </div>
-            <div className="p-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
-                Quartier
-              </p>
-              <p className="mt-1 text-sm font-medium text-[#1B2A36]">
-                {property.quarter}
-              </p>
-            </div>
-          </div>
-
-          {/* Présentation */}
-          <div className="mt-10">
-            <h2 className="font-serif text-2xl font-normal text-[#16212B]">
-              Présentation
+          <section>
+            <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
+              Le bien, <span className="accent">en quelques mots</span>
             </h2>
-            <p className="mt-4 leading-relaxed text-[#16212B]/85">
-              {property.description}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
+            <p className="mt-5 text-lg leading-relaxed text-ink/80">{property.description}</p>
+            <ul className="mt-7 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {property.features.map((feat) => (
-                <span
+                <li
                   key={feat}
-                  className="border border-[#1B2A36]/15 bg-[#F3EFE6] px-3 py-1.5 text-xs text-[#1B2A36]"
+                  className="flex items-center gap-3 rounded-2xl bg-white/60 px-4 py-3 text-[15px] ring-1 ring-ink/5"
                 >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ardoise text-craie">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
                   {feat}
-                </span>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
 
-          {/* Simulateur de financement (pour les ventes) */}
-          {property.transaction === "vente" && (
-            <div className="mt-12">
-              <FinancingSimulator
-                key={property.id}
-                initialPrice={property.price}
-                tone="light"
+          <section>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
+                  Le quartier, <span className="accent">sur la carte</span>
+                </h2>
+                <p className="mt-2 inline-flex items-center gap-2 text-muted">
+                  <Footprints className="h-4 w-4" />
+                  {minutes} min à pied de l&apos;agence · {property.quarter}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={googleDirectionsLink(geo)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary btn-sm"
+                >
+                  <Navigation className="h-4 w-4" />
+                  Itinéraire
+                </a>
+                <a
+                  href={googleMapsLink(geo)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline btn-sm"
+                >
+                  Google Maps
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+            <div className="mt-6">
+              <PropertiesGoogleMap
+                properties={[property]}
+                selectedId={property.id}
+                onSelect={() => {}}
+                showPreview={false}
+                className="h-[440px]"
               />
             </div>
+            <p className="mt-3 text-xs text-muted">
+              Emplacement indicatif à l&apos;échelle de la rue. L&apos;adresse exacte est
+              communiquée lors de la visite.
+            </p>
+          </section>
+
+          {property.transaction === "vente" && (
+            <section>
+              <FinancingSimulator key={property.id} initialPrice={property.price} tone="light" />
+            </section>
           )}
 
-          {/* DPE / GES */}
-          <div className="mt-12">
-            <div className="mb-4 flex items-center gap-2">
-              <h2 className="font-serif text-2xl font-normal text-[#16212B]">
-                Diagnostics énergétiques
-              </h2>
-              <InfoTip text="Valeurs DPE et GES indicatives présentées pour cette annonce de démonstration." />
-            </div>
+          <section>
+            <h2 className="mb-6 font-display text-3xl tracking-tight sm:text-4xl">
+              Performance <span className="accent">énergétique</span>
+            </h2>
             <EnergyLabel
               dpe={property.dpe}
               dpeValue={property.dpeValue}
               ges={property.ges}
               gesValue={property.gesValue}
             />
-          </div>
-
-          {/* Localisation Paris 5e */}
-          <div className="mt-12">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-normal text-[#16212B]">
-                Localisation - Paris 5e
-              </h2>
-              <span className="font-num text-xs text-[#55626E]">
-                {property.metro}
-              </span>
-            </div>
-            <Paris5Map
-              highlight={{
-                x: property.coordinates.x,
-                y: property.coordinates.y,
-                label: property.quarter,
-              }}
-            />
-          </div>
+          </section>
         </div>
 
-        {/* Formulaire demande de visite / rappel */}
+        {/* Demande de visite */}
         <aside className="lg:col-span-4">
-          <div className="sticky top-28 border border-[#1B2A36]/15 bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#1B2A36]/12 pb-4">
-              <h2 className="font-serif text-2xl font-normal text-[#16212B]">
-                Demander une visite
-              </h2>
-              <InfoTip
-                align="right"
-                text="En mode démo, cette demande est immédiatement visible dans l'onglet Demandes de l'Espace agence."
-              />
-            </div>
+          <div className="surface sticky top-24 p-6 sm:p-7">
+            <h2 className="font-display text-3xl tracking-tight">
+              Visiter <span className="accent">ce bien</span>
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              Réponse de l&apos;agence sous 2 h ouvrées.
+            </p>
 
             {submitted ? (
-              <div className="mt-6 border border-[#1B2A36]/15 bg-[#F3EFE6] p-5">
-                <div className="flex items-center gap-2 text-sm font-medium text-[#1B2A36]">
-                  <Check className="h-4 w-4 text-[#B8965A]" />
-                  <span>Demande enregistrée</span>
+              <div className="mt-6 rounded-3xl bg-pierre p-5">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ardoise text-craie">
+                    <Check className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-medium">Demande envoyée</p>
+                    <p className="text-sm text-muted">
+                      {property.reference} · {slot}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2 font-num text-xs text-[#55626E]">
-                  Réf. {property.reference} - {slot}
-                </p>
-                <div className="mt-4 flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/espace-agence?tab=demandes"
-                    className="text-xs font-medium uppercase tracking-[0.12em] text-[#B8965A] underline underline-offset-4"
-                  >
-                    Voir dans l&apos;Espace agence
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href="/espace-agence?tab=demandes" className="btn btn-primary btn-sm">
+                    Voir côté agence
                   </Link>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="text-xs uppercase tracking-[0.12em] text-[#1B2A36] underline underline-offset-4"
+                    className="btn btn-outline btn-sm"
                   >
                     Nouvelle demande
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div>
-                  <label
-                    htmlFor="v-name"
-                    className="mb-1 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                  >
+                  <span className="field-label">Créneau souhaité</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SLOTS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setSlot(s)}
+                        className={`chip ${slot === s ? "chip-active" : ""}`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="v-name" className="field-label">
                     Nom complet
                   </label>
                   <input
@@ -413,71 +419,42 @@ export default function PropertyDetailPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Camille Laurent"
-                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="field"
                   />
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="v-phone"
-                    className="mb-1 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                  >
-                    Téléphone
-                  </label>
-                  <input
-                    id="v-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="06 12 34 56 78"
-                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 font-num text-sm focus:border-[#1B2A36] focus:outline-none"
-                  />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <div>
+                    <label htmlFor="v-phone" className="field-label">
+                      Téléphone
+                    </label>
+                    <input
+                      id="v-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="06 12 34 56 78"
+                      className="field tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="v-email" className="field-label">
+                      Email
+                    </label>
+                    <input
+                      id="v-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nom@exemple.fr"
+                      className="field"
+                    />
+                  </div>
                 </div>
-
                 <div>
-                  <label
-                    htmlFor="v-email"
-                    className="mb-1 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="v-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nom@exemple.fr"
-                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 text-sm focus:border-[#1B2A36] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="v-slot"
-                    className="mb-1 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                  >
-                    Disponibilité
-                  </label>
-                  <select
-                    id="v-slot"
-                    value={slot}
-                    onChange={(e) => setSlot(e.target.value)}
-                    className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-3 text-sm focus:border-[#1B2A36] focus:outline-none"
-                  >
-                    <option>En semaine (10h - 14h)</option>
-                    <option>En semaine (14h - 19h)</option>
-                    <option>Rappel téléphonique immédiat</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="v-msg"
-                    className="mb-1 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                  >
-                    Message (optionnel)
+                  <label htmlFor="v-msg" className="field-label">
+                    Message <span className="text-muted/60">(facultatif)</span>
                   </label>
                   <textarea
                     id="v-msg"
@@ -485,34 +462,104 @@ export default function PropertyDetailPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={`Bonjour, je souhaite visiter le bien ${property.reference}.`}
-                    className="w-full border border-[#1B2A36]/18 bg-[#FAF8F4] p-3 text-sm focus:border-[#1B2A36] focus:outline-none"
+                    className="field resize-none"
                   />
                 </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-[#1B2A36] py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4] transition-colors hover:bg-[#253847]"
-                >
+                <button type="submit" className="btn btn-primary w-full !h-14">
                   Demander une visite
+                  <ArrowUpRight className="h-4 w-4" />
                 </button>
               </form>
             )}
 
-            <div className="mt-6 border-t border-[#1B2A36]/12 pt-5">
+            <div className="mt-6 flex items-center gap-3 border-t border-ink/6 pt-5">
               <a
                 href={AGENCY.phoneHref}
-                className="flex w-full items-center justify-center gap-2 border border-[#1B2A36]/25 py-3 font-num text-xs tracking-wider text-[#1B2A36] transition-colors hover:border-[#1B2A36]"
+                className="btn btn-outline btn-sm flex-1 tabular-nums"
               >
-                <Phone className="h-3.5 w-3.5 text-[#B8965A]" />
-                <span>{AGENCY.phone}</span>
+                <Phone className="h-4 w-4" />
+                {AGENCY.phone}
               </a>
-              <p className="mt-2.5 text-center text-xs text-[#55626E]">
-                {AGENCY.fullAddress} - {AGENCY.hours}
-              </p>
             </div>
+            <p className="mt-3 text-center text-xs text-muted">
+              {AGENCY.fullAddress} · {AGENCY.hours}
+            </p>
           </div>
         </aside>
       </div>
+
+      {lightbox !== null && images[lightbox] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Galerie photo"
+          className="fixed inset-0 z-[60] flex animate-fade-up flex-col bg-night/95 p-3 backdrop-blur-xl sm:p-6"
+          onClick={() => setLightbox(null)}
+        >
+          <div className="flex items-center justify-between text-craie">
+            <p className="text-sm tabular-nums text-craie/70">
+              {lightbox + 1} / {images.length} · {shortTitle}
+            </p>
+            <button
+              type="button"
+              aria-label="Fermer la galerie"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+              onClick={() => setLightbox(null)}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="relative mt-3 flex min-h-0 flex-1 items-center justify-center">
+            <img
+              src={images[lightbox]}
+              alt={`${property.title} – photo ${lightbox + 1}`}
+              className="max-h-full max-w-full rounded-3xl object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Photo précédente"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightbox((lightbox - 1 + images.length) % images.length);
+                  }}
+                  className="absolute left-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-craie backdrop-blur hover:bg-white/20"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Photo suivante"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightbox((lightbox + 1) % images.length);
+                  }}
+                  className="absolute right-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-craie backdrop-blur hover:bg-white/20"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </>
+            )}
+          </div>
+          <div className="mt-3 flex justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+            {images.map((src, idx) => (
+              <button
+                key={`${src}-thumb-${idx}`}
+                type="button"
+                aria-label={`Photo ${idx + 1}`}
+                onClick={() => setLightbox(idx)}
+                className={`h-14 w-20 overflow-hidden rounded-xl transition-opacity ${
+                  idx === lightbox ? "ring-2 ring-laiton" : "opacity-50 hover:opacity-100"
+                }`}
+              >
+                <img src={src} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

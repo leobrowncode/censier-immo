@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Albert_Sans, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bodoni_Moda, Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
 import { PropertiesProvider } from "@/context/PropertiesContext";
 import { DemoBanner } from "@/components/DemoBanner";
@@ -8,18 +8,25 @@ import { Footer } from "@/components/Footer";
 import { CompareBar } from "@/components/CompareBar";
 import { FavoritesDrawer } from "@/components/FavoritesDrawer";
 
-const newsreader = Newsreader({
+const funnelDisplay = Funnel_Display({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  weight: ["300", "400", "500"],
+  variable: "--font-funnel-display",
   display: "swap",
 });
 
-const albertSans = Albert_Sans({
+const funnelSans = Funnel_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-albert-sans",
+  weight: ["400", "500", "600"],
+  variable: "--font-funnel-sans",
+  display: "swap",
+});
+
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-bodoni",
   display: "swap",
 });
 
@@ -27,6 +34,10 @@ export const metadata: Metadata = {
   title: "Censier Immobilier - Agence immobilière Paris 5e depuis 1994",
   description:
     "Toutes transactions immobilières et administration de biens à Paris 5e. 2 rue de Bazeilles, 75005 Paris - 01 45 35 54 54.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f4f0e9",
 };
 
 export default function RootLayout({
@@ -37,9 +48,9 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${newsreader.variable} ${albertSans.variable}`}
+      className={`${funnelDisplay.variable} ${funnelSans.variable} ${bodoni.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#16212B]">
+      <body className="flex min-h-screen flex-col bg-pierre text-ink">
         <PropertiesProvider>
           <DemoBanner />
           <Header />

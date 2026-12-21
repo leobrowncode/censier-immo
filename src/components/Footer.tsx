@@ -1,114 +1,104 @@
 import React from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone, Clock } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { AGENCY } from "@/lib/agency";
-import { CensierLogo } from "./CensierLogo";
+import { FountainEmblem } from "./CensierLogo";
+
+const LINKS = [
+  {
+    title: "Biens",
+    items: [
+      { href: "/biens?transaction=vente", label: "Acheter dans le 5e" },
+      { href: "/biens?transaction=location", label: "Louer dans le 5e" },
+      { href: "/biens?category=commercial", label: "Locaux commerciaux" },
+      { href: "/biens?vue=carte", label: "Carte des biens" },
+    ],
+  },
+  {
+    title: "Services",
+    items: [
+      { href: "/estimation", label: "Estimation offerte" },
+      { href: "/contact?objet=gestion", label: "Gestion locative" },
+      { href: "/contact", label: "Contact" },
+      { href: "/espace-agence", label: "Espace agence" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#FAF8F4]/12 bg-[#14202A] text-[#FAF8F4]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-4 flex flex-col items-start">
-            <CensierLogo variant="stacked" tone="light" />
-            <p className="mt-5 font-num text-xs uppercase tracking-[0.14em] text-[#C9AA71]">
-              Paris 5e - Depuis {AGENCY.foundedYear}
-            </p>
-          </div>
+    <footer className="px-2 pb-2 sm:px-3 sm:pb-3">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-night text-craie sm:rounded-5xl">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-laiton/12 blur-3xl" />
 
-          <div className="md:col-span-4 space-y-3 text-sm text-[#FAF8F4]/80">
-            <p className="font-serif text-lg tracking-wide text-[#FAF8F4]">
-              Agence
-            </p>
-            <div className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9AA71]" />
-              <div>
-                <p>{AGENCY.fullAddress}</p>
-                <p className="text-xs text-[#FAF8F4]/60">{AGENCY.metro}</p>
+        <div className="relative mx-auto max-w-[1400px] px-6 pt-14 sm:px-10 sm:pt-20 lg:px-14">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="font-display text-4xl font-light leading-[1] tracking-[-0.035em] sm:text-6xl">
+                Parlons de votre
+                <br />
+                <span className="accent text-laiton-soft">projet.</span>
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={AGENCY.phoneHref} className="btn btn-light tabular-nums">
+                  {AGENCY.phone}
+                </a>
+                <a href={`mailto:${AGENCY.email}`} className="btn btn-glass">
+                  Écrire à l&apos;agence
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 shrink-0 text-[#C9AA71]" />
-              <a
-                href={AGENCY.phoneHref}
-                className="font-num text-xs tracking-wider hover:text-[#D6BC88]"
-              >
-                {AGENCY.phone}
-              </a>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 shrink-0 text-[#C9AA71]" />
-              <a
-                href={`mailto:${AGENCY.email}`}
-                className="hover:text-[#D6BC88]"
-              >
-                {AGENCY.email}
-              </a>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 shrink-0 text-[#C9AA71]" />
-              <span>{AGENCY.hours}</span>
+
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6">
+              {LINKS.map((group) => (
+                <div key={group.title}>
+                  <p className="text-sm text-craie/45">{group.title}</p>
+                  <ul className="mt-4 space-y-2.5">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className="text-[15px] text-craie/85 transition-colors hover:text-laiton-soft"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div className="col-span-2 sm:col-span-1">
+                <p className="text-sm text-craie/45">Agence</p>
+                <address className="mt-4 space-y-2.5 text-[15px] not-italic text-craie/85">
+                  <p>
+                    {AGENCY.address}
+                    <br />
+                    {AGENCY.postalCode} {AGENCY.city}
+                  </p>
+                  <p className="text-craie/55">{AGENCY.metro}</p>
+                  <p className="text-craie/55">{AGENCY.hours}</p>
+                </address>
+              </div>
             </div>
           </div>
 
-          <div className="md:col-span-4 space-y-3 text-sm">
-            <p className="font-serif text-lg tracking-wide text-[#FAF8F4]">
-              Navigation
+          <div className="mt-16 flex items-end gap-4 border-t border-white/10 pt-8 sm:mt-24">
+            <FountainEmblem className="hidden h-[9vw] max-h-32 w-auto shrink-0 text-laiton/70 sm:block" />
+            <p
+              aria-hidden="true"
+              className="font-accent text-[17vw] leading-[0.78] tracking-[0.02em] text-craie/[0.08] lg:text-[13.5rem]"
+            >
+              CENSIER
             </p>
-            <ul className="space-y-2 text-[#FAF8F4]/75">
-              <li>
-                <Link href="/biens" className="hover:text-[#D6BC88]">
-                  Catalogue des biens
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/biens?transaction=vente"
-                  className="hover:text-[#D6BC88]"
-                >
-                  Acheter dans le 5e
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/biens?transaction=location"
-                  className="hover:text-[#D6BC88]"
-                >
-                  Louer dans le 5e
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/biens?category=commercial"
-                  className="hover:text-[#D6BC88]"
-                >
-                  Locaux commerciaux
-                </Link>
-              </li>
-              <li>
-                <Link href="/estimation" className="hover:text-[#D6BC88]">
-                  Estimation gratuite
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[#D6BC88]">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link href="/espace-agence" className="hover:text-[#D6BC88]">
-                  Espace agence (démo)
-                </Link>
-              </li>
-            </ul>
           </div>
-        </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[#FAF8F4]/12 pt-6 text-xs text-[#FAF8F4]/55 sm:flex-row sm:items-center">
-          <p>
-            {AGENCY.name} - {AGENCY.domain} - {AGENCY.fullAddress}
-          </p>
-          <p>Maquette de démonstration - Annonces présentées à titre indicatif</p>
+          <div className="flex flex-col gap-2 py-6 text-[13px] text-craie/45 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © {AGENCY.name} · {AGENCY.domain} · depuis {AGENCY.foundedYear}
+            </p>
+            <p>Maquette de démonstration · annonces présentées à titre indicatif</p>
+          </div>
         </div>
       </div>
     </footer>

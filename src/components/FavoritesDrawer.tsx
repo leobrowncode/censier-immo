@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Heart, Scale, X } from "lucide-react";
 import { useProperties } from "@/context/PropertiesContext";
@@ -18,6 +18,15 @@ export function FavoritesDrawer() {
     setCompareOpen,
   } = useProperties();
 
+  useEffect(() => {
+    if (!favoritesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFavoritesOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [favoritesOpen, setFavoritesOpen]);
+
   if (!favoritesOpen) return null;
 
   const saved = favorites
@@ -26,120 +35,133 @@ export function FavoritesDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#14202A]/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-night/45 p-2 backdrop-blur-sm sm:p-3"
       role="dialog"
       aria-modal="true"
       aria-label="Biens sauvegardés"
+      onClick={() => setFavoritesOpen(false)}
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-[#1B2A36]/20 bg-[#FAF8F4] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#FAF8F4]/15 bg-[#1B2A36] px-6 py-5 text-[#FAF8F4]">
-          <div className="flex items-center gap-2.5">
-            <Heart className="h-4 w-4 text-[#C9AA71]" />
-            <h2 className="font-serif text-2xl font-normal">
-              Sélection ({saved.length})
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-full w-full max-w-md animate-fade-up flex-col overflow-hidden rounded-4xl bg-craie shadow-float [animation-duration:0.5s]"
+      >
+        <div className="flex items-start justify-between gap-4 px-6 pb-5 pt-6 sm:px-7 sm:pt-7">
+          <div>
+            <span className="eyebrow">Ma sélection</span>
+            <h2 className="mt-2 font-display text-3xl font-light tracking-tight">
+              Vos <span className="accent">favoris</span>
+              <span className="ml-2 align-middle text-base font-normal text-muted tabular-nums">
+                {saved.length}
+              </span>
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setFavoritesOpen(false)}
             aria-label="Fermer la sélection"
-            className="border border-[#FAF8F4]/25 p-1.5 text-[#FAF8F4]/80 hover:text-[#FAF8F4]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-soft transition-colors hover:bg-pierre"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-5">
           {saved.length === 0 ? (
-            <div className="border border-[#1B2A36]/13 bg-white p-8 text-center">
-              <p className="font-serif text-2xl text-[#16212B]">
+            <div className="flex flex-col items-center rounded-4xl bg-pierre px-8 py-12 text-center">
+              <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white text-laiton shadow-soft">
+                <Heart className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+              <p className="mt-5 font-display text-2xl tracking-tight text-ink">
                 Aucun bien sauvegardé
+              </p>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
+                Touchez le cœur d&apos;une annonce pour la retrouver ici et la comparer
+                plus tard.
               </p>
               <Link
                 href="/biens"
                 onClick={() => setFavoritesOpen(false)}
-                className="mt-5 inline-flex items-center gap-2 bg-[#1B2A36] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#FAF8F4]"
+                className="btn btn-primary btn-sm mt-6"
               >
-                <span>Parcourir les biens</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#C9AA71]" />
+                Parcourir les biens
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           ) : (
-            <div className="space-y-3">
+            <ul className="space-y-2.5">
               {saved.map((item) => {
                 const inCompare = compareIds.includes(item.id);
                 return (
-                  <div
+                  <li
                     key={item.id}
-                    className="flex gap-3.5 border border-[#1B2A36]/13 bg-white p-3"
+                    className="group flex gap-4 rounded-3xl bg-white p-2.5 pr-3 shadow-soft transition-shadow hover:shadow-float"
                   >
                     <Link
                       href={`/biens/${item.slug}`}
                       onClick={() => setFavoritesOpen(false)}
-                      className="h-20 w-24 shrink-0 overflow-hidden bg-[#1B2A36]/5"
+                      className="h-24 w-28 shrink-0 overflow-hidden rounded-2xl bg-sable"
                     >
                       <img
                         src={item.images[0]}
                         alt={item.title}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     </Link>
 
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div>
-                        <Link
-                          href={`/biens/${item.slug}`}
-                          onClick={() => setFavoritesOpen(false)}
-                          className="block truncate font-serif text-lg text-[#16212B] hover:text-[#B8965A]"
-                        >
-                          {item.title}
-                        </Link>
-                        <p className="font-num text-xs text-[#1B2A36]">
-                          {formatPrice(
-                            item.price,
-                            item.transaction,
-                            item.chargesIncluded
-                          )}
-                        </p>
+                    <div className="flex min-w-0 flex-1 gap-2 py-1">
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs text-muted">
+                            {item.quarter} · {item.surface} m²
+                          </p>
+                          <Link
+                            href={`/biens/${item.slug}`}
+                            onClick={() => setFavoritesOpen(false)}
+                            className="mt-0.5 line-clamp-2 font-display text-[17px] leading-snug tracking-tight text-ink transition-colors hover:text-laiton"
+                          >
+                            {item.title.split(" - ")[0]}
+                          </Link>
+                        </div>
+                        <span className="mt-2 text-[15px] font-semibold tabular-nums text-ink">
+                          {formatPrice(item.price, item.transaction, item.chargesIncluded)}
+                        </span>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between">
-                        <span className="font-num text-[11px] text-[#55626E]">
-                          {item.surface} m² - {item.quarter}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleCompare(item.id)}
-                            aria-label="Comparer"
-                            className={`border p-1 transition-colors ${
-                              inCompare
-                                ? "border-[#B8965A] bg-[#B8965A] text-[#14202A]"
-                                : "border-[#1B2A36]/18 text-[#55626E] hover:text-[#1B2A36]"
-                            }`}
-                          >
-                            <Scale className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorite(item.id)}
-                            aria-label="Retirer des favoris"
-                            className="border border-[#1B2A36]/18 p-1 text-[#55626E] hover:border-red-700 hover:text-red-700"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                      <div className="flex shrink-0 flex-col gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleCompare(item.id)}
+                          aria-label={inCompare ? "Retirer du comparateur" : "Comparer"}
+                          aria-pressed={inCompare}
+                          title={inCompare ? "Retirer du comparateur" : "Comparer"}
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                            inCompare
+                              ? "bg-laiton text-night"
+                              : "bg-pierre text-muted hover:bg-sable hover:text-ink"
+                          }`}
+                        >
+                          <Scale className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(item.id)}
+                          aria-label="Retirer des favoris"
+                          title="Retirer des favoris"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pierre text-muted transition-colors hover:bg-red-50 hover:text-red-700"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
 
         {saved.length >= 2 && (
-          <div className="border-t border-[#1B2A36]/13 bg-white p-5">
+          <div className="p-4 pt-0 sm:p-5 sm:pt-0">
             <button
               type="button"
               onClick={() => {
@@ -151,10 +173,10 @@ export function FavoritesDrawer() {
                 setFavoritesOpen(false);
                 setCompareOpen(true);
               }}
-              className="flex w-full items-center justify-center gap-2 bg-[#1B2A36] py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#253847]"
+              className="btn btn-primary w-full"
             >
-              <Scale className="h-4 w-4 text-[#C9AA71]" />
-              <span>Comparer ma sélection</span>
+              <Scale className="h-4 w-4 text-laiton-soft" />
+              Comparer ma sélection
             </button>
           </div>
         )}
