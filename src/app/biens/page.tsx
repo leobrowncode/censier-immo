@@ -4,36 +4,57 @@ import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight,
-  Heart,
+  ArrowUpRight,
   LayoutGrid,
   List,
   Map as MapIcon,
   RotateCcw,
-  Scale,
   Search,
   SlidersHorizontal,
 } from "lucide-react";
 import { useProperties } from "@/context/PropertiesContext";
 import { PropertyCard } from "@/components/PropertyCard";
-import { Paris5InteractiveMap } from "@/components/Paris5InteractiveMap";
-import { InfoTip } from "@/components/InfoTip";
-import { PARIS_5_QUARTERS } from "@/types/property";
-import { formatPrice, formatPricePerSqm } from "@/data/properties";
+import { PropertiesGoogleMap } from "@/components/PropertiesGoogleMap";
+import { PARIS_5_QUARTERS, Property } from "@/types/property";
+import { formatPrice } from "@/data/properties";
 
 type SortKey = "recent" | "price-asc" | "price-desc" | "surface-desc";
 type ViewMode = "grid" | "list" | "map";
 type StatusPill = "tous" | "actifs" | "exclusivite" | "clos" | "favoris";
 
+function ChipGroup<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { id: T; label: string }[];
+}) {
+  return (
+    <div>
+      <span className="field-label">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onChange(o.id)}
+            className={`chip !h-10 ${value === o.id ? "chip-active" : ""}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function BiensCatalogContent() {
   const searchParams = useSearchParams();
-  const {
-    properties,
-    favorites,
-    toggleFavorite,
-    compareIds,
-    toggleCompare,
-  } = useProperties();
+  const { properties, favorites } = useProperties();
 
   const initialView: ViewMode =
     searchParams.get("vue") === "carte"
@@ -42,34 +63,21 @@ function BiensCatalogContent() {
         ? "list"
         : "grid";
 
-  const initialStatus: StatusPill =
-    searchParams.get("status") === "exclusivite" ? "exclusivite" : "tous";
-
   const [view, setView] = useState<ViewMode>(initialView);
-  const [searchText, setSearchText] = useState<string>(
-    searchParams.get("q") || ""
+  const [searchText, setSearchText] = useState(searchParams.get("q") || "");
+  const [statusPill, setStatusPill] = useState<StatusPill>(
+    searchParams.get("status") === "exclusivite" ? "exclusivite" : "tous"
   );
-  const [statusPill, setStatusPill] = useState<StatusPill>(initialStatus);
-  const [transaction, setTransaction] = useState<string>(
-    searchParams.get("transaction") || "tous"
-  );
-  const [category, setCategory] = useState<string>(
-    searchParams.get("category") || "tous"
-  );
-  const [quarter, setQuarter] = useState<string>(
-    searchParams.get("quarter") || "tous"
-  );
-  const [propertyType, setPropertyType] = useState<string>(
-    searchParams.get("type") || "tous"
-  );
-  const [minRooms, setMinRooms] = useState<string>("0");
-  const [minSurface, setMinSurface] = useState<string>("");
-  const [maxBudget, setMaxBudget] = useState<string>(
-    searchParams.get("budgetMax") || ""
-  );
-  const [dpeFilter, setDpeFilter] = useState<string>("tous");
+  const [transaction, setTransaction] = useState(searchParams.get("transaction") || "tous");
+  const [category, setCategory] = useState(searchParams.get("category") || "tous");
+  const [quarter, setQuarter] = useState(searchParams.get("quarter") || "tous");
+  const [propertyType, setPropertyType] = useState(searchParams.get("type") || "tous");
+  const [minRooms, setMinRooms] = useState("0");
+  const [minSurface, setMinSurface] = useState("");
+  const [maxBudget, setMaxBudget] = useState(searchParams.get("budgetMax") || "");
+  const [dpeFilter, setDpeFilter] = useState("tous");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -79,49 +87,26 @@ function BiensCatalogContent() {
     const needle = searchText.trim().toLowerCase();
 
     const list = properties.filter((item) => {
-      if (statusPill === "actifs") {
-        if (item.status === "vendu" || item.status === "loue") return false;
-      } else if (statusPill === "exclusivite") {
-        if (item.status !== "exclusivite") return false;
-      } else if (statusPill === "clos") {
-        if (item.status !== "vendu" && item.status !== "loue") return false;
-      } else if (statusPill === "favoris") {
-        if (!favorites.includes(item.id)) return false;
-      }
-
+      if (statusPill === "actifs" && (item.status === "vendu" || item.status === "loue"))
+        return false;
+      if (statusPill === "exclusivite" && item.status !== "exclusivite") return false;
+      if (statusPill === "clos" && item.status !== "vendu" && item.status !== "loue")
+        return false;
+      if (statusPill === "favoris" && !favorites.includes(item.id)) return false;
       if (needle) {
         const hay =
           `${item.title} ${item.quarter} ${item.streetHint} ${item.reference} ${item.metro}`.toLowerCase();
         if (!hay.includes(needle)) return false;
       }
-
-      if (transaction !== "tous" && item.transaction !== transaction) {
-        return false;
-      }
-      if (category !== "tous" && item.category !== category) {
-        return false;
-      }
-      if (quarter !== "tous" && item.quarter !== quarter) {
-        return false;
-      }
-      if (propertyType !== "tous" && item.propertyType !== propertyType) {
-        return false;
-      }
-      if (minRoomsNum > 0 && item.rooms < minRoomsNum) {
-        return false;
-      }
-      if (minSurfNum > 0 && item.surface < minSurfNum) {
-        return false;
-      }
-      if (maxBudgetNum > 0 && item.price > maxBudgetNum) {
-        return false;
-      }
-      if (dpeFilter === "A-C" && !["A", "B", "C"].includes(item.dpe)) {
-        return false;
-      }
-      if (dpeFilter === "A-D" && !["A", "B", "C", "D"].includes(item.dpe)) {
-        return false;
-      }
+      if (transaction !== "tous" && item.transaction !== transaction) return false;
+      if (category !== "tous" && item.category !== category) return false;
+      if (quarter !== "tous" && item.quarter !== quarter) return false;
+      if (propertyType !== "tous" && item.propertyType !== propertyType) return false;
+      if (minRoomsNum > 0 && item.rooms < minRoomsNum) return false;
+      if (minSurfNum > 0 && item.surface < minSurfNum) return false;
+      if (maxBudgetNum > 0 && item.price > maxBudgetNum) return false;
+      if (dpeFilter === "A-C" && !["A", "B", "C"].includes(item.dpe)) return false;
+      if (dpeFilter === "A-D" && !["A", "B", "C", "D"].includes(item.dpe)) return false;
       return true;
     });
 
@@ -147,22 +132,21 @@ function BiensCatalogContent() {
     sortBy,
   ]);
 
-  const activeMapProperty = useMemo(() => {
-    if (filtered.length === 0) return null;
-    return filtered.find((p) => p.id === selectedMapId) || filtered[0];
-  }, [filtered, selectedMapId]);
+  const activeMapProperty =
+    filtered.find((p) => p.id === selectedMapId) ?? filtered[0] ?? null;
 
-  const hasFilters =
-    searchText !== "" ||
-    statusPill !== "tous" ||
-    transaction !== "tous" ||
-    category !== "tous" ||
-    quarter !== "tous" ||
-    propertyType !== "tous" ||
-    minRooms !== "0" ||
-    minSurface !== "" ||
-    maxBudget !== "" ||
-    dpeFilter !== "tous";
+  const activeFilterCount = [
+    transaction !== "tous",
+    category !== "tous",
+    quarter !== "tous",
+    propertyType !== "tous",
+    minRooms !== "0",
+    minSurface !== "",
+    maxBudget !== "",
+    dpeFilter !== "tous",
+  ].filter(Boolean).length;
+
+  const hasFilters = activeFilterCount > 0 || searchText !== "" || statusPill !== "tous";
 
   function resetFilters() {
     setSearchText("");
@@ -179,195 +163,168 @@ function BiensCatalogContent() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* En-tête + recherche + sélecteur de vue */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#1B2A36]/13 pb-6 lg:flex-row lg:items-end">
-        <div className="flex items-center gap-2.5">
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-[#16212B] sm:text-5xl">
-            Catalogue des biens
+    <div className="mx-auto max-w-[1400px] px-4 pb-24 pt-10 sm:px-8 sm:pt-14 lg:px-12">
+      {/* En-tête */}
+      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div>
+          <p className="eyebrow">Catalogue · Paris 5e</p>
+          <h1 className="mt-4 font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
+            Trouver <span className="accent">son adresse.</span>
           </h1>
-          <InfoTip text="Basculez entre Grille, Liste et Carte interactive du 5e. Synchronisé en temps réel avec l'Espace agence." />
+          <p className="mt-4 text-muted tabular-nums">
+            {filtered.length} {filtered.length > 1 ? "biens correspondent" : "bien correspond"} à
+            votre recherche
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#55626E]" />
-            <input
-              type="text"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Rue, quartier, réf..."
-              aria-label="Rechercher un bien"
-              className="h-10 w-full border border-[#1B2A36]/18 bg-white pl-9 pr-3 text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
-            />
-          </div>
+        <div
+          className="inline-flex self-start rounded-full bg-white/70 p-1 ring-1 ring-ink/8 lg:self-auto"
+          role="group"
+          aria-label="Mode d'affichage"
+        >
+          {(
+            [
+              { id: "grid", label: "Grille", icon: LayoutGrid },
+              { id: "list", label: "Liste", icon: List },
+              { id: "map", label: "Carte", icon: MapIcon },
+            ] as const
+          ).map((v) => {
+            const Icon = v.icon;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setView(v.id)}
+                aria-pressed={view === v.id}
+                className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-all ${
+                  view === v.id ? "bg-ardoise text-craie shadow-soft" : "text-muted hover:text-ink"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
+      {/* Barre d'outils */}
+      <div className="sticky top-[88px] z-30 mt-10 flex flex-col gap-3 rounded-[1.75rem] bg-pierre/85 py-2 backdrop-blur-lg md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Rue, quartier, métro, référence…"
+            aria-label="Rechercher un bien"
+            className="field !h-12 !rounded-full !pl-12"
+          />
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            className={`btn flex-1 md:flex-none ${filtersOpen ? "btn-primary" : "btn-light ring-1 ring-ink/8"}`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            Filtres
+            {activeFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-laiton px-1.5 text-[11px] font-semibold text-night">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
           <select
             aria-label="Trier les biens"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="h-10 border border-[#1B2A36]/18 bg-white px-3 text-xs uppercase tracking-[0.08em] text-[#16212B] focus:border-[#1B2A36] focus:outline-none"
+            className="field !h-12 !w-auto !rounded-full"
           >
             <option value="recent">Plus récents</option>
             <option value="price-asc">Prix croissant</option>
             <option value="price-desc">Prix décroissant</option>
-            <option value="surface-desc">Surface décroissante</option>
+            <option value="surface-desc">Plus grandes surfaces</option>
           </select>
-
-          <div
-            className="inline-flex border border-[#1B2A36]/18 bg-white"
-            role="group"
-            aria-label="Mode d'affichage"
-          >
-            {(
-              [
-                { id: "grid", label: "Grille", icon: LayoutGrid },
-                { id: "list", label: "Liste", icon: List },
-                { id: "map", label: "Carte", icon: MapIcon },
-              ] as const
-            ).map((v) => {
-              const Icon = v.icon;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setView(v.id)}
-                  className={`inline-flex h-10 items-center gap-1.5 px-3 text-xs uppercase tracking-[0.08em] transition-colors ${
-                    view === v.id
-                      ? "bg-[#1B2A36] text-[#FAF8F4]"
-                      : "text-[#55626E] hover:text-[#1B2A36]"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{v.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 
-      {/* Pills de statut rapides + compteur */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              { id: "tous", label: "Tous" },
-              { id: "actifs", label: "Disponibles" },
-              { id: "exclusivite", label: "Exclusivités" },
-              { id: "clos", label: "Vendus / Loués" },
-              {
-                id: "favoris",
-                label: `Favoris (${favorites.length})`,
-              },
-            ] as const
-          ).map((pill) => (
-            <button
-              key={pill.id}
-              type="button"
-              onClick={() => setStatusPill(pill.id)}
-              className={`border px-3.5 py-1.5 text-xs uppercase tracking-[0.1em] transition-colors ${
-                statusPill === pill.id
-                  ? "border-[#1B2A36] bg-[#1B2A36] text-[#FAF8F4]"
-                  : "border-[#1B2A36]/16 bg-white text-[#55626E] hover:border-[#1B2A36]/40 hover:text-[#1B2A36]"
-              }`}
-            >
-              {pill.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
+      <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        {(
+          [
+            { id: "tous", label: "Tous" },
+            { id: "actifs", label: "Disponibles" },
+            { id: "exclusivite", label: "Exclusivités" },
+            { id: "clos", label: "Vendus & loués" },
+            { id: "favoris", label: `Favoris · ${favorites.length}` },
+          ] as const
+        ).map((pill) => (
+          <button
+            key={pill.id}
+            type="button"
+            onClick={() => setStatusPill(pill.id)}
+            className={`chip shrink-0 ${statusPill === pill.id ? "chip-active" : ""}`}
+          >
+            {pill.label}
+          </button>
+        ))}
+        {hasFilters && (
           <button
             type="button"
-            onClick={() => setMobileFiltersOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-[#1B2A36]/18 bg-white px-3 py-1.5 text-xs uppercase tracking-[0.1em] text-[#1B2A36] lg:hidden"
+            onClick={resetFilters}
+            className="inline-flex shrink-0 items-center gap-1.5 px-3 text-sm text-muted hover:text-ink"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#B8965A]" />
-            <span>Filtres</span>
+            <RotateCcw className="h-3.5 w-3.5" />
+            Réinitialiser
           </button>
-
-          <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#55626E]">
-            {filtered.length} {filtered.length > 1 ? "biens" : "bien"}
-          </span>
-        </div>
+        )}
       </div>
 
-      {/* Corps principal : Sidebar filtres + Contenu */}
-      <div className="mt-7 grid grid-cols-1 gap-7 lg:grid-cols-12">
-        <aside
-          className={`lg:col-span-3 ${
-            mobileFiltersOpen ? "block" : "hidden lg:block"
-          }`}
-        >
-          <div className="sticky top-28 space-y-5 border border-[#1B2A36]/13 bg-white p-5">
-            <div className="flex items-center justify-between border-b border-[#1B2A36]/12 pb-3">
-              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-[#1B2A36]">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#B8965A]" />
-                <span>Filtres</span>
-              </span>
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.1em] text-[#55626E] hover:text-[#1B2A36]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Effacer</span>
-                </button>
-              )}
-            </div>
-
+      {filtersOpen && (
+        <div className="surface mt-4 animate-fade-up p-6 sm:p-8">
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <ChipGroup
+              label="Transaction"
+              value={transaction}
+              onChange={setTransaction}
+              options={[
+                { id: "tous", label: "Toutes" },
+                { id: "vente", label: "Vente" },
+                { id: "location", label: "Location" },
+              ]}
+            />
+            <ChipGroup
+              label="Catégorie"
+              value={category}
+              onChange={setCategory}
+              options={[
+                { id: "tous", label: "Toutes" },
+                { id: "habitation", label: "Habitation" },
+                { id: "commercial", label: "Commerce" },
+              ]}
+            />
+            <ChipGroup
+              label="Pièces minimum"
+              value={minRooms}
+              onChange={setMinRooms}
+              options={[
+                { id: "0", label: "Tous" },
+                { id: "1", label: "1+" },
+                { id: "2", label: "2+" },
+                { id: "3", label: "3+" },
+                { id: "4", label: "4+" },
+              ]}
+            />
             <div>
-              <label
-                htmlFor="f-transaction"
-                className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-              >
-                Transaction
-              </label>
-              <select
-                id="f-transaction"
-                value={transaction}
-                onChange={(e) => setTransaction(e.target.value)}
-                className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 text-sm text-[#16212B] focus:border-[#1B2A36] focus:outline-none"
-              >
-                <option value="tous">Vente et location</option>
-                <option value="vente">Vente</option>
-                <option value="location">Location</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="f-category"
-                className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-              >
-                Catégorie
-              </label>
-              <select
-                id="f-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 text-sm text-[#16212B] focus:border-[#1B2A36] focus:outline-none"
-              >
-                <option value="tous">Toutes</option>
-                <option value="habitation">Habitation</option>
-                <option value="commercial">Local commercial</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="f-quarter"
-                className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-              >
-                Quartier Paris 5e
+              <label htmlFor="f-quarter" className="field-label">
+                Quartier
               </label>
               <select
                 id="f-quarter"
                 value={quarter}
                 onChange={(e) => setQuarter(e.target.value)}
-                className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 text-sm text-[#16212B] focus:border-[#1B2A36] focus:outline-none"
+                className="field"
               >
                 <option value="tous">Tout le 5e</option>
                 {PARIS_5_QUARTERS.map((q) => (
@@ -377,249 +334,223 @@ function BiensCatalogContent() {
                 ))}
               </select>
             </div>
-
-            <div>
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]">
-                Pièces min
-              </span>
-              <div className="grid grid-cols-5 gap-1">
-                {["0", "1", "2", "3", "4"].map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setMinRooms(val)}
-                    className={`h-9 border font-mono text-xs transition-colors ${
-                      minRooms === val
-                        ? "border-[#1B2A36] bg-[#1B2A36] text-[#FAF8F4]"
-                        : "border-[#1B2A36]/16 bg-[#FAF8F4] text-[#55626E] hover:border-[#1B2A36]"
-                    }`}
-                  >
-                    {val === "0" ? "Tous" : `${val}+`}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label
-                  htmlFor="f-surface"
-                  className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                >
+                <label htmlFor="f-surface" className="field-label">
                   Surface min
                 </label>
-                <input
-                  id="f-surface"
-                  type="number"
-                  min={0}
-                  step={5}
-                  placeholder="m²"
-                  value={minSurface}
-                  onChange={(e) => setMinSurface(e.target.value)}
-                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-mono text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    id="f-surface"
+                    type="number"
+                    min={0}
+                    step={5}
+                    placeholder="40"
+                    value={minSurface}
+                    onChange={(e) => setMinSurface(e.target.value)}
+                    className="field pr-10 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted">
+                    m²
+                  </span>
+                </div>
               </div>
-
               <div>
-                <label
-                  htmlFor="f-budget"
-                  className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]"
-                >
+                <label htmlFor="f-budget" className="field-label">
                   Budget max
                 </label>
-                <input
-                  id="f-budget"
-                  type="number"
-                  min={0}
-                  step={10000}
-                  placeholder="€"
-                  value={maxBudget}
-                  onChange={(e) => setMaxBudget(e.target.value)}
-                  className="h-10 w-full border border-[#1B2A36]/18 bg-[#FAF8F4] px-2.5 font-mono text-sm text-[#16212B] placeholder:text-[#55626E]/60 focus:border-[#1B2A36] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    id="f-budget"
+                    type="number"
+                    min={0}
+                    step={10000}
+                    placeholder="900000"
+                    value={maxBudget}
+                    onChange={(e) => setMaxBudget(e.target.value)}
+                    className="field pr-9 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted">
+                    €
+                  </span>
+                </div>
               </div>
             </div>
+            <ChipGroup
+              label="Performance énergétique"
+              value={dpeFilter}
+              onChange={setDpeFilter}
+              options={[
+                { id: "tous", label: "Toutes" },
+                { id: "A-C", label: "DPE A à C" },
+                { id: "A-D", label: "DPE A à D" },
+              ]}
+            />
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-ink/6 pt-6">
+            <button type="button" onClick={resetFilters} className="btn btn-outline btn-sm">
+              Tout effacer
+            </button>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="btn btn-primary btn-sm tabular-nums"
+            >
+              Voir {filtered.length} {filtered.length > 1 ? "biens" : "bien"}
+            </button>
+          </div>
+        </div>
+      )}
 
-            <div>
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.1em] text-[#55626E]">
-                Performance DPE
-              </span>
-              <div className="grid grid-cols-3 gap-1">
-                {(
-                  [
-                    { id: "tous", label: "Tous" },
-                    { id: "A-C", label: "A - C" },
-                    { id: "A-D", label: "A - D" },
-                  ] as const
-                ).map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => setDpeFilter(d.id)}
-                    className={`h-9 border font-mono text-xs transition-colors ${
-                      dpeFilter === d.id
-                        ? "border-[#1B2A36] bg-[#1B2A36] text-[#FAF8F4]"
-                        : "border-[#1B2A36]/16 bg-[#FAF8F4] text-[#55626E] hover:border-[#1B2A36]"
-                    }`}
-                  >
-                    {d.label}
-                  </button>
+      {/* Résultats */}
+      <div className="mt-8">
+        {filtered.length === 0 ? (
+          <div className="surface flex flex-col items-center px-6 py-20 text-center">
+            <p className="font-display text-3xl tracking-tight">
+              Aucun bien ne correspond <span className="accent">pour l&apos;instant.</span>
+            </p>
+            <p className="mt-3 max-w-md text-muted">
+              Élargissez vos critères, ou confiez-nous votre recherche : nos biens partent
+              souvent avant publication.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={resetFilters} className="btn btn-primary">
+                Afficher tous les biens
+              </button>
+              <Link href="/contact" className="btn btn-outline">
+                Confier ma recherche
+              </Link>
+            </div>
+          </div>
+        ) : view === "map" ? (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="order-2 lg:order-1 lg:col-span-5">
+              <div className="no-scrollbar space-y-3 lg:max-h-[calc(100svh-200px)] lg:overflow-y-auto lg:pr-1">
+                {filtered.map((p) => (
+                  <MapListItem
+                    key={p.id}
+                    property={p}
+                    active={activeMapProperty?.id === p.id}
+                    onSelect={() => setSelectedMapId(p.id)}
+                  />
                 ))}
+              </div>
+            </div>
+            <div className="order-1 lg:order-2 lg:col-span-7">
+              <div className="lg:sticky lg:top-[172px]">
+                <PropertiesGoogleMap
+                  properties={filtered}
+                  selectedId={activeMapProperty?.id ?? null}
+                  onSelect={(p) => setSelectedMapId(p.id)}
+                  className="h-[560px] lg:h-[calc(100svh-200px)]"
+                />
               </div>
             </div>
           </div>
-        </aside>
+        ) : view === "list" ? (
+          <div className="space-y-4">
+            {filtered.map((property) => (
+              <PropertyCard key={property.id} property={property} layout="list" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((property) => (
+              <PropertyCard key={property.id} property={property} className="h-full" />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
-        {/* Zone résultats */}
-        <div className="lg:col-span-9">
-          {filtered.length === 0 ? (
-            <div className="border border-[#1B2A36]/13 bg-white p-12 text-center">
-              <p className="font-serif text-2xl text-[#16212B]">
-                Aucun bien ne correspond à ces critères
-              </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-5 bg-[#1B2A36] px-6 py-3 text-xs uppercase tracking-[0.14em] text-[#FAF8F4] transition-colors hover:bg-[#253847]"
-              >
-                Afficher tous les biens
-              </button>
-            </div>
-          ) : view === "map" ? (
-            <div className="space-y-5">
-              <Paris5InteractiveMap
-                properties={filtered}
-                selectedId={activeMapProperty?.id || null}
-                onSelect={(prop) => setSelectedMapId(prop.id)}
-                tone="light"
-              />
-
-              {activeMapProperty && (
-                <div className="grid grid-cols-1 gap-5 border border-[#1B2A36]/15 bg-white p-4 sm:grid-cols-12">
-                  <div className="aspect-[16/10] overflow-hidden sm:col-span-5">
-                    <img
-                      src={activeMapProperty.images[0]}
-                      alt={activeMapProperty.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col justify-between sm:col-span-7">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs uppercase tracking-wider text-[#B8965A]">
-                          {activeMapProperty.reference} -{" "}
-                          {activeMapProperty.quarter}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleCompare(activeMapProperty.id)}
-                            aria-label="Comparer ce bien"
-                            className={`border p-1.5 ${
-                              compareIds.includes(activeMapProperty.id)
-                                ? "border-[#B8965A] bg-[#B8965A] text-[#14202A]"
-                                : "border-[#1B2A36]/18 text-[#55626E]"
-                            }`}
-                          >
-                            <Scale className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorite(activeMapProperty.id)}
-                            aria-label="Sauvegarder ce bien"
-                            className={`border p-1.5 ${
-                              favorites.includes(activeMapProperty.id)
-                                ? "border-[#B8965A] text-[#B8965A]"
-                                : "border-[#1B2A36]/18 text-[#55626E]"
-                            }`}
-                          >
-                            <Heart
-                              className="h-3.5 w-3.5"
-                              fill={
-                                favorites.includes(activeMapProperty.id)
-                                  ? "currentColor"
-                                  : "none"
-                              }
-                            />
-                          </button>
-                        </div>
-                      </div>
-
-                      <h2 className="mt-1.5 font-serif text-2xl text-[#16212B]">
-                        {activeMapProperty.title}
-                      </h2>
-
-                      <p className="mt-2 font-serif text-2xl font-semibold text-[#1B2A36]">
-                        {formatPrice(
-                          activeMapProperty.price,
-                          activeMapProperty.transaction,
-                          activeMapProperty.chargesIncluded
-                        )}
-                        <span className="ml-3 font-mono text-xs font-normal text-[#55626E]">
-                          {formatPricePerSqm(
-                            activeMapProperty.price,
-                            activeMapProperty.surface
-                          )}
-                        </span>
-                      </p>
-
-                      <p className="mt-2 font-mono text-xs text-[#55626E]">
-                        {activeMapProperty.surface} m² -{" "}
-                        {activeMapProperty.rooms} p. - {activeMapProperty.floor}{" "}
-                        - DPE {activeMapProperty.dpe}
-                      </p>
-                    </div>
-
-                    <div className="mt-4">
-                      <Link
-                        href={`/biens/${activeMapProperty.slug}`}
-                        className="inline-flex items-center gap-2 bg-[#1B2A36] px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#FAF8F4] hover:bg-[#253847]"
-                      >
-                        <span>Voir la fiche complète</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#C9AA71]" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : view === "list" ? (
-            <div className="space-y-4">
-              {filtered.map((property) => (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  layout="list"
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {filtered.map((property) => (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  layout="grid"
-                />
-              ))}
-            </div>
+function MapListItem({
+  property,
+  active,
+  onSelect,
+}: {
+  property: Property;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const isClosed = property.status === "vendu" || property.status === "loue";
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      className={`group flex cursor-pointer gap-4 rounded-3xl p-2 pr-4 transition-all duration-300 ${
+        active
+          ? "bg-craie shadow-float ring-2 ring-ardoise"
+          : "bg-craie/60 ring-1 ring-ink/5 hover:bg-craie hover:shadow-soft"
+      }`}
+    >
+      <div className="h-28 w-32 shrink-0 overflow-hidden rounded-2xl bg-sable sm:w-40">
+        <img
+          src={property.images[0]}
+          alt={property.title}
+          className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
+            isClosed ? "grayscale-[35%]" : ""
+          }`}
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col py-1.5">
+        <p className="text-xs text-muted">
+          {property.quarter} · {property.reference}
+          {property.status === "exclusivite" && (
+            <span className="ml-2 rounded-full bg-laiton/15 px-2 py-0.5 text-[11px] font-medium text-[#7a5f33]">
+              Exclusivité
+            </span>
           )}
+        </p>
+        <p className="mt-1 truncate font-display text-lg tracking-tight">
+          {property.title.split(" - ")[0]}
+        </p>
+        <p className="text-sm text-muted">
+          {property.surface} m² · {property.rooms} p.
+        </p>
+        <div className="mt-auto flex items-center justify-between">
+          <p
+            className={`font-semibold tabular-nums ${isClosed ? "text-muted line-through" : ""}`}
+          >
+            {formatPrice(property.price, property.transaction, property.chargesIncluded)}
+          </p>
+          <Link
+            href={`/biens/${property.slug}`}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Voir ${property.title}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ardoise/6 transition-colors hover:bg-ardoise hover:text-craie"
+          >
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </div>
   );
 }
 
+function BiensCatalogKeyed() {
+  const searchParams = useSearchParams();
+  return <BiensCatalogContent key={searchParams.toString()} />;
+}
+
 export default function BiensPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#55626E]">
-          Chargement du catalogue...
+        <div className="mx-auto max-w-[1400px] px-4 py-24 text-muted sm:px-8 lg:px-12">
+          Chargement du catalogue…
         </div>
       }
     >
-      <BiensCatalogContent />
+      <BiensCatalogKeyed />
     </Suspense>
   );
 }
