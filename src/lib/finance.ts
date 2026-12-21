@@ -49,8 +49,8 @@ export function calculateMortgage(
   };
 }
 
-// Zalando Sans Expanded draws the narrow no-break space Intl uses for
-// thousands with almost no width, so "1 180 000" would read "1180000".
+// The display font draws the narrow no-break space Intl uses for thousands
+// with almost no width, so "1 180 000" would read "1180000".
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(value).replace(/\u202f/g, "\u00a0");
 }
