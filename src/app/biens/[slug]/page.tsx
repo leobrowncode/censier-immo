@@ -262,7 +262,7 @@ export default function PropertyDetailPage() {
             {facts.map((f) => (
               <div key={f.label} className="rounded-3xl bg-craie p-5 ring-1 ring-ink/5">
                 <p className="text-sm text-muted">{f.label}</p>
-                <p className="mt-1.5 font-display text-xl leading-tight lg:text-2xl tracking-tight">
+                <p className="mt-1.5 font-display text-2xl leading-tight tracking-tight">
                   {f.value}
                 </p>
               </div>

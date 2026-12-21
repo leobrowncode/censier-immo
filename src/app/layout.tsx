@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Funnel_Sans, Zalando_Sans_Expanded } from "next/font/google";
+import { Bodoni_Moda, Funnel_Sans, Host_Grotesk } from "next/font/google";
 import "./globals.css";
 import { PropertiesProvider } from "@/context/PropertiesContext";
 import { DemoBanner } from "@/components/DemoBanner";
@@ -8,9 +8,9 @@ import { Footer } from "@/components/Footer";
 import { CompareBar } from "@/components/CompareBar";
 import { FavoritesDrawer } from "@/components/FavoritesDrawer";
 
-const zalando = Zalando_Sans_Expanded({
+const hostGrotesk = Host_Grotesk({
   subsets: ["latin"],
-  variable: "--font-zalando",
+  variable: "--font-host-grotesk",
   display: "swap",
 });
 
@@ -46,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${zalando.variable} ${funnelSans.variable} ${bodoni.variable}`}
+      className={`${hostGrotesk.variable} ${funnelSans.variable} ${bodoni.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-pierre text-ink">
         <PropertiesProvider>

@@ -18,10 +18,10 @@
   --color-stone-ivory: #fbf9f5;
   --color-brass: #b08d57;
 
-  --font-display: var(--font-zalando), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-host-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-bodoni), "Didot", Georgia, serif;
-  --font-serif: var(--font-zalando), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-host-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
 
   --radius-4xl: 2rem;
@@ -292,7 +292,6 @@
 
   .accent {
     font-family: var(--font-display);
-    font-weight: 200;
   }
 
   .font-num {

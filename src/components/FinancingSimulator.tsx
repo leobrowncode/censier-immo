@@ -234,7 +234,7 @@ export function FinancingSimulator({
           <dl className="grid grid-cols-2 gap-3">
             <div className={`rounded-3xl px-5 py-4 ${isDark ? "bg-white/6" : "bg-pierre/70"}`}>
               <dt className={`text-xs ${muted}`}>Budget total, frais inclus</dt>
-              <dd className="mt-1 font-display text-lg tracking-tight sm:text-xl">
+              <dd className="mt-1 font-display text-xl tracking-tight">
                 {formatEuros(sim.totalProjectCost)}
               </dd>
             </div>
@@ -247,7 +247,7 @@ export function FinancingSimulator({
                   text="Revenus nets mensuels du foyer pour respecter un taux d'endettement de 35 %."
                 />
               </dt>
-              <dd className="mt-1 font-display text-lg tracking-tight sm:text-xl">
+              <dd className="mt-1 font-display text-xl tracking-tight">
                 {formatEuros(sim.monthlyPayment / 0.35)}
                 <span className={`ml-1 font-sans text-xs ${muted}`}>/ mois</span>
               </dd>
