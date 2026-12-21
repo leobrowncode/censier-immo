@@ -229,7 +229,9 @@ export function PropertiesGoogleMap({
           <MapPinned className="h-4 w-4 text-laiton" />
           {exploring
             ? "Navigation libre Google Maps"
-            : `${properties.length} ${properties.length > 1 ? "biens" : "bien"} · Paris 5e`}
+            : properties.length === 0
+              ? "Censier Immobilier · 2 rue de Bazeilles"
+              : `${properties.length} ${properties.length > 1 ? "biens" : "bien"} · Paris 5e`}
         </span>
       </div>
 

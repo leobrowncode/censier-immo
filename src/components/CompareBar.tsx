@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Scale, Trash2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus, Scale, Trash2, X } from "lucide-react";
 import { useProperties } from "@/context/PropertiesContext";
 import {
   formatPrice,
@@ -10,6 +10,9 @@ import {
   getStatusLabel,
 } from "@/data/properties";
 import { calculateMortgage, formatEuros } from "@/lib/finance";
+import { EnergyBadge } from "./EnergyLabel";
+
+const MAX_COMPARE = 3;
 
 export function CompareBar() {
   const {
@@ -25,103 +28,257 @@ export function CompareBar() {
     .map((id) => properties.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+  useEffect(() => {
+    if (!compareOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCompareOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [compareOpen, setCompareOpen]);
+
   if (items.length === 0) return null;
+
+  const sameTransaction = items.every((i) => i.transaction === items[0].transaction);
+  const bestSqmId =
+    items.length > 1 && sameTransaction
+      ? items.reduce((best, i) =>
+          i.price / i.surface < best.price / best.surface ? i : best
+        ).id
+      : null;
+
+  const rows: { label: string; render: (item: (typeof items)[number]) => React.ReactNode }[] = [
+    {
+      label: "Prix",
+      render: (item) => (
+        <span className="font-display text-xl tracking-tight tabular-nums text-ink sm:text-2xl">
+          {formatPrice(item.price, item.transaction, item.chargesIncluded)}
+        </span>
+      ),
+    },
+    {
+      label: "Prix / m²",
+      render: (item) => (
+        <span className="inline-flex flex-wrap items-center gap-2 tabular-nums">
+          {formatPricePerSqm(item.price, item.surface)}
+          {item.id === bestSqmId && (
+            <span className="rounded-full bg-laiton/15 px-2.5 py-0.5 text-[11px] font-medium text-ink">
+              Le plus avantageux
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      label: "Mensualité (20 ans)",
+      render: (item) =>
+        item.transaction === "vente" ? (
+          <span className="tabular-nums">
+            {formatEuros(calculateMortgage(item.price).monthlyPayment)} / mois
+          </span>
+        ) : (
+          <span className="text-muted">Location</span>
+        ),
+    },
+    {
+      label: "Surface",
+      render: (item) => <span className="tabular-nums">{item.surface} m²</span>,
+    },
+    {
+      label: "Pièces · étage",
+      render: (item) => (
+        <span className="tabular-nums">
+          {item.rooms} p. · {item.floor}
+        </span>
+      ),
+    },
+    {
+      label: "Quartier & métro",
+      render: (item) => (
+        <>
+          <span className="block font-medium text-ink">{item.quarter}</span>
+          <span className="text-muted">{item.metro}</span>
+        </>
+      ),
+    },
+    {
+      label: "DPE · GES",
+      render: (item) => (
+        <span className="inline-flex items-center gap-2">
+          <EnergyBadge value={item.dpe} kind="dpe" />
+          <EnergyBadge value={item.ges} kind="ges" />
+          <span className="text-xs text-muted tabular-nums">{item.dpeValue} kWh</span>
+        </span>
+      ),
+    },
+    {
+      label: "Statut",
+      render: (item) => (
+        <span className="inline-flex rounded-full bg-pierre px-3 py-1 text-xs font-medium text-ink">
+          {getStatusLabel(item.status)}
+        </span>
+      ),
+    },
+  ];
 
   return (
     <>
-      {/* Barre flottante basse */}
-      <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 border border-[#C9AA71]/45 bg-[#14202A]/98 px-4 py-3 text-[#FAF8F4] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65)] backdrop-blur-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 overflow-x-auto">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#D6BC88]">
-              <Scale className="h-3.5 w-3.5" />
-              <span>Comparateur ({items.length}/3)</span>
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-6">
+        <div className="glass-dark pointer-events-auto flex bg-night/85 max-w-full animate-fade-up items-center gap-2 rounded-full py-2 pl-2 pr-2 text-craie shadow-float sm:gap-3 sm:pl-4">
+          <span className="hidden items-center gap-2 pr-1 text-sm sm:inline-flex">
+            <Scale className="h-4 w-4 text-laiton-soft" />
+            <span>Comparateur</span>
+            <span className="tabular-nums text-craie/55">
+              {items.length}/{MAX_COMPARE}
             </span>
+          </span>
 
-            <div className="flex items-center gap-2">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-2 border border-[#FAF8F4]/15 bg-[#1B2A36] py-1 pl-1.5 pr-2"
+          <div className="flex items-center gap-1.5">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="group flex items-center gap-2 rounded-full bg-white/10 p-1 pr-1.5"
+              >
+                <img
+                  src={item.images[0]}
+                  alt={item.title}
+                  className="h-8 w-8 rounded-full object-cover"
+                />
+                <span className="hidden max-w-24 truncate text-xs text-craie/85 md:inline">
+                  {item.reference}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(item.id)}
+                  aria-label={`Retirer ${item.title} du comparateur`}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-craie/55 transition-colors hover:bg-white/15 hover:text-craie"
                 >
-                  <img
-                    src={item.images[0]}
-                    alt={item.title}
-                    className="h-7 w-9 object-cover"
-                  />
-                  <span className="max-w-28 truncate text-xs text-[#FAF8F4]/90">
-                    {item.reference}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleCompare(item.id)}
-                    aria-label={`Retirer ${item.title} du comparateur`}
-                    className="text-[#FAF8F4]/55 hover:text-[#FAF8F4]"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            {Array.from({ length: MAX_COMPARE - items.length }).map((_, i) => (
+              <span
+                key={`slot-${i}`}
+                aria-hidden
+                className="hidden h-10 w-10 items-center justify-center rounded-full border border-dashed border-white/20 text-craie/35 sm:inline-flex"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </span>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={clearCompare}
-              aria-label="Vider le comparateur"
-              className="border border-[#FAF8F4]/20 p-2 text-[#FAF8F4]/65 transition-colors hover:border-[#FAF8F4]/50 hover:text-[#FAF8F4]"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setCompareOpen(true)}
-              className="inline-flex items-center gap-2 bg-[#B8965A] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#14202A] transition-colors hover:bg-[#D1B684]"
-            >
-              <span>Comparer</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={clearCompare}
+            aria-label="Vider le comparateur"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-craie/60 transition-colors hover:bg-white/10 hover:text-craie"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setCompareOpen(true)}
+            className="btn btn-laiton btn-sm shrink-0"
+          >
+            Comparer
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      {/* Modale de comparaison côte à côte */}
       {compareOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14202A]/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-night/55 p-3 backdrop-blur-sm sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label="Comparaison des biens"
+          onClick={() => setCompareOpen(false)}
         >
-          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto border border-[#1B2A36]/25 bg-[#FAF8F4] shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#1B2A36]/15 bg-[#1B2A36] px-6 py-4 text-[#FAF8F4]">
-              <div className="flex items-center gap-2.5">
-                <Scale className="h-4 w-4 text-[#C9AA71]" />
-                <h2 className="font-serif text-2xl font-normal">
-                  Comparaison côte à côte
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[92vh] w-full max-w-6xl animate-fade-up flex-col overflow-hidden rounded-5xl bg-craie shadow-float"
+          >
+            <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6 sm:px-10 sm:pt-9">
+              <div>
+                <span className="eyebrow">
+                  {items.length} bien{items.length > 1 ? "s" : ""} sélectionné
+                  {items.length > 1 ? "s" : ""}
+                </span>
+                <h2 className="mt-2 font-display text-3xl font-light tracking-tight sm:text-5xl">
+                  Comparer <span className="accent">côte à côte</span>
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setCompareOpen(false)}
                 aria-label="Fermer la comparaison"
-                className="border border-[#FAF8F4]/25 p-1.5 text-[#FAF8F4]/80 hover:text-[#FAF8F4]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-soft transition-colors hover:bg-pierre"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="overflow-x-auto p-6">
-              <table className="w-full min-w-[640px] border-collapse text-left">
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-auto px-4 pb-5 sm:hidden">
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  className="w-[85%] shrink-0 snap-center rounded-4xl bg-white p-2.5 shadow-soft"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-sable">
+                    <img
+                      src={item.images[0]}
+                      alt={item.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(item.id)}
+                      aria-label={`Retirer ${item.title}`}
+                      className="glass absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="px-2.5 pb-2 pt-4">
+                    <p className="text-xs text-muted">{item.reference}</p>
+                    <p className="mt-1 font-display text-lg leading-snug tracking-tight text-ink">
+                      {item.title.split(" - ")[0]}
+                    </p>
+                    <dl className="mt-4 space-y-1">
+                      {rows.map((row) => (
+                        <div
+                          key={row.label}
+                          className="flex items-start justify-between gap-4 rounded-2xl px-3 py-2.5 text-sm odd:bg-pierre/70"
+                        >
+                          <dt className="shrink-0 text-[13px] text-muted">{row.label}</dt>
+                          <dd className="text-right text-ink/85">{row.render(item)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <Link
+                      href={`/biens/${item.slug}`}
+                      onClick={() => setCompareOpen(false)}
+                      className="btn btn-primary btn-sm mt-4 w-full"
+                    >
+                      Voir la fiche
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden overflow-auto px-3 pb-6 sm:block sm:px-7 sm:pb-9">
+              <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#1B2A36]/15">
-                    <th className="w-40 pb-4 align-bottom font-mono text-[11px] uppercase tracking-[0.12em] text-[#55626E]">
+                  <tr>
+                    <th className="w-44 px-3 pb-5 align-bottom text-[13px] font-medium text-muted">
                       Critères
                     </th>
                     {items.map((item) => (
-                      <th key={item.id} className="px-3 pb-4 align-top">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#1B2A36]/15">
+                      <th key={item.id} className="px-3 pb-5 align-top font-normal">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-sable">
                           <img
                             src={item.images[0]}
                             alt={item.title}
@@ -131,125 +288,44 @@ export function CompareBar() {
                             type="button"
                             onClick={() => toggleCompare(item.id)}
                             aria-label={`Retirer ${item.title}`}
-                            className="absolute right-2 top-2 bg-[#14202A]/80 p-1 text-[#FAF8F4]"
+                            className="glass absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-4 w-4" />
                           </button>
                         </div>
-                        <p className="mt-2 font-mono text-[11px] text-[#B8965A]">
-                          {item.reference}
-                        </p>
-                        <p className="mt-0.5 font-serif text-lg font-medium text-[#16212B]">
+                        <p className="mt-4 text-xs text-muted">{item.reference}</p>
+                        <p className="mt-1 font-display text-lg leading-snug tracking-tight text-ink">
                           {item.title}
                         </p>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1B2A36]/10 text-sm">
+                <tbody>
+                  {rows.map((row) => (
+                    <tr
+                      key={row.label}
+                      className="[&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl odd:[&>td]:bg-pierre/70"
+                    >
+                      <td className="px-4 py-3.5 text-[13px] text-muted">{row.label}</td>
+                      {items.map((item) => (
+                        <td key={item.id} className="px-3 py-3.5 align-middle text-ink/85">
+                          {row.render(item)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
                   <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Prix
-                    </td>
+                    <td className="pt-5" />
                     {items.map((item) => (
-                      <td
-                        key={item.id}
-                        className="px-3 py-3 font-serif text-xl font-semibold text-[#1B2A36]"
-                      >
-                        {formatPrice(
-                          item.price,
-                          item.transaction,
-                          item.chargesIncluded
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Prix / m²
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
-                        {formatPricePerSqm(item.price, item.surface)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Mensualité (20 ans)
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
-                        {item.transaction === "vente"
-                          ? `${formatEuros(calculateMortgage(item.price).monthlyPayment)} / mois`
-                          : "Location"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Surface
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
-                        {item.surface} m²
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Pièces / Étage
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 text-xs">
-                        {item.rooms} p. - {item.floor}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Quartier & Métro
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 text-xs">
-                        <span className="block font-medium text-[#16212B]">
-                          {item.quarter}
-                        </span>
-                        <span className="text-[#55626E]">{item.metro}</span>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      DPE / GES
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono text-xs">
-                        DPE {item.dpe} ({item.dpeValue}) - GES {item.ges}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-mono text-xs uppercase text-[#55626E]">
-                      Statut
-                    </td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 text-xs">
-                        {getStatusLabel(item.status)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-4" />
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-4">
+                      <td key={item.id} className="px-3 pt-5">
                         <Link
                           href={`/biens/${item.slug}`}
                           onClick={() => setCompareOpen(false)}
-                          className="inline-flex w-full items-center justify-center gap-2 bg-[#1B2A36] px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-[#FAF8F4] hover:bg-[#253847]"
+                          className="btn btn-primary btn-sm w-full"
                         >
-                          <span>Voir la fiche</span>
-                          <ArrowRight className="h-3.5 w-3.5 text-[#C9AA71]" />
+                          Voir la fiche
+                          <ArrowUpRight className="h-4 w-4" />
                         </Link>
                       </td>
                     ))}
