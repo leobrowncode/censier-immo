@@ -51,7 +51,7 @@ export function CompareBar() {
     {
       label: "Prix",
       render: (item) => (
-        <span className="font-display text-xl tracking-tight tabular-nums text-ink sm:text-2xl">
+        <span className="font-display text-xl tracking-tight text-ink sm:text-2xl">
           {formatPrice(item.price, item.transaction, item.chargesIncluded)}
         </span>
       ),

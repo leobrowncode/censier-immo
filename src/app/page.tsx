@@ -12,6 +12,7 @@ import { Reveal } from "@/components/Reveal";
 import { FountainEmblem } from "@/components/CensierLogo";
 import { PARIS_5_AREAS, PARIS_5_QUARTERS } from "@/types/property";
 import { formatPrice } from "@/data/properties";
+import { formatNumber } from "@/lib/finance";
 
 type SearchMode = "acheter" | "louer" | "commercial";
 type QuickFilter = "tous" | "vente" | "location" | "commercial" | "exclusivite";
@@ -291,7 +292,7 @@ export default function HomePage() {
         <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="eyebrow">Sélection Censier</p>
-            <h2 className="mt-4 font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
+            <h2 className="mt-4 font-display text-[2.5rem] font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
               Les biens <span className="accent">du moment</span>
             </h2>
           </div>
@@ -335,7 +336,7 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 sm:px-10 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-14">
             <Reveal className="flex flex-col lg:col-span-4">
               <p className="eyebrow !text-craie/60">Carte interactive</p>
-              <h2 className="mt-4 font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-6xl">
+              <h2 className="mt-4 font-display text-[2.5rem] font-light leading-[0.95] tracking-[-0.04em] sm:text-6xl">
                 Le 5e,
                 <br />
                 <span className="accent text-laiton-soft">à la carte.</span>
@@ -355,7 +356,7 @@ export default function HomePage() {
                       <span className="text-[15px]">{area.quarter}</span>
                       <span className="flex items-center gap-3 text-sm text-craie/55 tabular-nums">
                         {area.avgSqm
-                          ? `${new Intl.NumberFormat("fr-FR").format(area.avgSqm)} €/m²`
+                          ? `${formatNumber(area.avgSqm)} €/m²`
                           : `${area.count} bien${area.count > 1 ? "s" : ""}`}
                         <ArrowRight className="h-4 w-4 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
                       </span>
@@ -388,7 +389,7 @@ export default function HomePage() {
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow">Nos quartiers</p>
-            <h2 className="mt-4 max-w-3xl font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
+            <h2 className="mt-4 max-w-3xl font-display text-[2.5rem] font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
               Six villages, <span className="accent">un arrondissement.</span>
             </h2>
           </div>
@@ -415,7 +416,7 @@ export default function HomePage() {
                     <p className="text-xs text-craie/70 tabular-nums">
                       {area.count} bien{area.count > 1 ? "s" : ""}
                       {area.avgSqm
-                        ? ` · ${new Intl.NumberFormat("fr-FR").format(area.avgSqm)} €/m²`
+                        ? ` · ${formatNumber(area.avgSqm)} €/m²`
                         : ""}
                     </p>
                   </div>
@@ -432,7 +433,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
         <Reveal>
           <p className="eyebrow">L&apos;agence</p>
-          <h2 className="mt-4 max-w-4xl font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
+          <h2 className="mt-4 max-w-4xl font-display text-[2.5rem] font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
             Deux métiers, <span className="accent">une même exigence.</span>
           </h2>
         </Reveal>
@@ -522,7 +523,7 @@ export default function HomePage() {
                   <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-laiton align-middle" />
                   Estimation offerte, sans engagement
                 </p>
-                <h2 className="mt-5 font-display text-5xl font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
+                <h2 className="mt-5 font-display text-[2.5rem] font-light leading-[0.95] tracking-[-0.04em] sm:text-7xl">
                   Combien vaut votre bien <span className="accent text-laiton-soft">aujourd&apos;hui ?</span>
                 </h2>
                 <div className="mt-10 flex flex-wrap gap-3">

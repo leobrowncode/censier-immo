@@ -1,4 +1,5 @@
 import { Property } from "@/types/property";
+import { formatNumber } from "@/lib/finance";
 
 export const INITIAL_PROPERTIES: Property[] = [
   {
@@ -366,7 +367,7 @@ export function formatPrice(
   transaction: "vente" | "location",
   chargesIncluded?: boolean
 ): string {
-  const formatted = new Intl.NumberFormat("fr-FR").format(Math.round(price));
+  const formatted = formatNumber(Math.round(price));
   if (transaction === "location") {
     return `${formatted} € / mois${chargesIncluded ? " CC" : " HC"}`;
   }
@@ -376,7 +377,7 @@ export function formatPrice(
 export function formatPricePerSqm(price: number, surface: number): string {
   if (!surface) return "";
   const val = Math.round(price / surface);
-  return `${new Intl.NumberFormat("fr-FR").format(val)} € / m²`;
+  return `${formatNumber(val)} € / m²`;
 }
 
 export function getStatusLabel(status: Property["status"]): string {

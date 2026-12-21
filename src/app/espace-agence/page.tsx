@@ -30,7 +30,7 @@ import {
   formatPricePerSqm,
   getStatusLabel,
 } from "@/data/properties";
-import { formatCompactPrice } from "@/lib/finance";
+import { formatCompactPrice, formatNumber } from "@/lib/finance";
 import {
   EnergyClass,
   IMAGE_PRESETS,
@@ -1023,7 +1023,7 @@ function EspaceAgenceContent() {
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                   <div className={`${CARD} p-5 sm:p-6`}>
                     <p className="text-sm text-craie/55">Annonces actives</p>
-                    <p className="mt-6 whitespace-nowrap font-display text-[1.875rem] font-light tabular-nums tracking-tight sm:text-5xl">
+                    <p className="mt-6 whitespace-nowrap font-display text-[1.625rem] font-light tracking-tight sm:text-[2.5rem]">
                       {metrics.activeCount}
                       <span className="ml-1.5 text-xl text-craie/35 sm:text-2xl">
                         / {metrics.total}
@@ -1036,7 +1036,7 @@ function EspaceAgenceContent() {
 
                   <div className="rounded-4xl bg-gradient-to-br from-laiton/30 via-laiton/[0.12] to-white/[0.03] p-5 sm:p-6">
                     <p className="text-sm text-laiton-soft/90">Volume en vente</p>
-                    <p className="mt-6 whitespace-nowrap font-display text-[1.875rem] font-light tabular-nums tracking-tight text-craie sm:text-5xl">
+                    <p className="mt-6 whitespace-nowrap font-display text-[1.625rem] font-light tracking-tight text-craie sm:text-[2.5rem]">
                       {formatCompactPrice(metrics.portfolioVolume, "vente")}
                     </p>
                     <p className="mt-2 text-xs text-craie/50 sm:text-sm">
@@ -1046,8 +1046,8 @@ function EspaceAgenceContent() {
 
                   <div className={`${CARD} p-5 sm:p-6`}>
                     <p className="text-sm text-craie/55">Prix médian au m²</p>
-                    <p className="mt-6 whitespace-nowrap font-display text-[1.875rem] font-light tabular-nums tracking-tight sm:text-5xl">
-                      {new Intl.NumberFormat("fr-FR").format(metrics.medianSqm)}
+                    <p className="mt-6 whitespace-nowrap font-display text-[1.625rem] font-light tracking-tight sm:text-[2.5rem]">
+                      {formatNumber(metrics.medianSqm)}
                       <span className="ml-1 text-xl text-craie/35 sm:text-2xl">€</span>
                     </p>
                     <p className="mt-2 text-xs text-craie/40 sm:text-sm">
@@ -1064,7 +1064,7 @@ function EspaceAgenceContent() {
                       <p className="text-sm text-craie/55">Demandes entrantes</p>
                       <ArrowUpRight className="h-4 w-4 text-craie/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-laiton-soft" />
                     </div>
-                    <p className="mt-6 whitespace-nowrap font-display text-[1.875rem] font-light tabular-nums tracking-tight sm:text-5xl">
+                    <p className="mt-6 whitespace-nowrap font-display text-[1.625rem] font-light tracking-tight sm:text-[2.5rem]">
                       {metrics.totalLeads}
                     </p>
                     <p className="mt-2 text-xs sm:text-sm">
@@ -1153,8 +1153,8 @@ function EspaceAgenceContent() {
                         <p className="text-sm text-craie/55">
                           Consultations et demandes
                         </p>
-                        <p className="mt-2 font-display text-4xl font-light tabular-nums tracking-tight">
-                          {new Intl.NumberFormat("fr-FR").format(chartPoints.total)}
+                        <p className="mt-2 font-display text-4xl font-light tracking-tight">
+                          {formatNumber(chartPoints.total)}
                           <span className="ml-2 text-base text-craie/40">
                             sur 14 jours
                           </span>
@@ -1264,7 +1264,7 @@ function EspaceAgenceContent() {
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-sm text-craie/55">Parc par quartier</p>
-                        <p className="mt-2 font-display text-4xl font-light tabular-nums tracking-tight">
+                        <p className="mt-2 font-display text-4xl font-light tracking-tight">
                           {properties.length}
                           <span className="ml-2 text-base text-craie/40">
                             biens, Paris 5e

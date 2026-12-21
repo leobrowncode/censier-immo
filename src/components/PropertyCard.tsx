@@ -170,7 +170,7 @@ export function PropertyCard({
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
             <p
-              className={`font-display text-2xl tracking-tight tabular-nums ${
+              className={`font-display text-2xl tracking-tight ${
                 isClosed ? "text-muted line-through decoration-1" : "text-ink"
               }`}
             >

@@ -111,7 +111,7 @@ function EnergyScale({
       </div>
 
       <p className="mt-5 flex items-baseline gap-1.5">
-        <span className="font-display text-4xl font-light tracking-tight tabular-nums">
+        <span className="font-display text-4xl font-light tracking-tight">
           {value}
         </span>
         <span className="text-sm text-muted">{unit}</span>
