@@ -49,8 +49,14 @@ export function calculateMortgage(
   };
 }
 
+// Zalando Sans Expanded draws the narrow no-break space Intl uses for
+// thousands with almost no width, so "1 180 000" would read "1180000".
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat("fr-FR").format(value).replace(/\u202f/g, "\u00a0");
+}
+
 export function formatEuros(value: number): string {
-  return `${new Intl.NumberFormat("fr-FR").format(Math.round(value))} €`;
+  return `${formatNumber(Math.round(value))} €`;
 }
 
 export function formatCompactPrice(
@@ -58,7 +64,7 @@ export function formatCompactPrice(
   transaction: "vente" | "location"
 ): string {
   if (transaction === "location") {
-    return `${new Intl.NumberFormat("fr-FR").format(Math.round(price))} €`;
+    return `${formatNumber(Math.round(price))} €`;
   }
   if (price >= 1_000_000) {
     const millions = (price / 1_000_000).toFixed(2).replace(".", ",");

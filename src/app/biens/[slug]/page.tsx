@@ -238,7 +238,7 @@ export default function PropertyDetailPage() {
         </div>
         <div className="lg:col-span-4 lg:text-right">
           <p
-            className={`font-display text-4xl tracking-tight tabular-nums sm:text-5xl ${
+            className={`font-display text-4xl tracking-tight sm:text-5xl ${
               isClosed ? "text-muted line-through decoration-1" : ""
             }`}
           >
@@ -262,7 +262,7 @@ export default function PropertyDetailPage() {
             {facts.map((f) => (
               <div key={f.label} className="rounded-3xl bg-craie p-5 ring-1 ring-ink/5">
                 <p className="text-sm text-muted">{f.label}</p>
-                <p className="mt-1.5 font-display text-2xl leading-tight tracking-tight">
+                <p className="mt-1.5 font-display text-xl leading-tight lg:text-2xl tracking-tight">
                   {f.value}
                 </p>
               </div>

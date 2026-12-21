@@ -139,7 +139,7 @@ export default function EstimationPage() {
           ].map((s) => (
             <div key={s.k} className="rounded-3xl bg-craie px-4 py-4 shadow-soft">
               <dt className="text-xs text-muted">{s.k}</dt>
-              <dd className="mt-1 font-display text-2xl tracking-tight tabular-nums text-ink">
+              <dd className="mt-1 font-display text-2xl tracking-tight text-ink">
                 {s.v}
               </dd>
             </div>
@@ -471,7 +471,7 @@ export default function EstimationPage() {
         <ol className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
           {METHOD.map((m, i) => (
             <li key={m.title} className="rounded-4xl bg-craie p-7 shadow-soft sm:p-8">
-              <span className="font-display text-5xl font-light tabular-nums text-laiton">
+              <span className="font-display text-5xl font-light text-laiton">
                 0{i + 1}
               </span>
               <h3 className="mt-6 text-xl tracking-tight text-ink">{m.title}</h3>
