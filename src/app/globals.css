@@ -79,6 +79,7 @@
     background-color: var(--color-pierre);
     color: var(--color-ink);
     font-feature-settings: "ss01", "cv11";
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   h1,
@@ -287,6 +288,11 @@
     font-style: italic;
     font-weight: 400;
     letter-spacing: -0.01em;
+  }
+
+  .font-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   .no-scrollbar {
